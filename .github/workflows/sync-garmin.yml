@@ -19,12 +19,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-
+          
       - name: Pull data from Garmin Connect Personal API
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
-          OUT_PLAN_PATH: public/plan.json
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/sync-garmin.mjs
+
+     
 
       - name: Commit updated plan.json if changed
         run: |
