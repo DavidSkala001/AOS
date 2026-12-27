@@ -1,0 +1,4480 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tempo — Athlete OS</title>
+  <meta name="description" content="Osobní operační systém pro vytrvalostního sportovce (silniční cyklistika, běh, síla) s deterministickým denním semaforem, exportem .zwo a napojením na Garmin Connect Personal API." />
+  <meta property="og:title" content="Tempo — Athlete OS" />
+  <meta property="og:description" content="Osobní operační systém pro vytrvalostního sportovce s deterministickým denním semaforem a exportem .zwo." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+
+  <!-- PWA / iOS & iPadOS -->
+  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-status" />
+  <meta name="apple-mobile-web-app-title" content="Tempo" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Cpath d='M16 39 A16 16 0 0 1 48 39' fill='none' stroke='%23374151' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M16 39 A16 16 0 0 1 39 25' fill='none' stroke='%2360A5FA' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39' r='3' fill='%23F9FAFB'/%3E%3Cpath d='M32 39 L42 28' stroke='%23F9FAFB' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Volitelné fonty s bezpečným systémovým fallbackem pro offline provoz -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tempo_theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-subtle: #EEF2F6;
+      --surface-hover: #E8EDF4;
+      --border: #E2E7EE;
+      --border-strong: #CBD3DE;
+      --ink: #0F172A;
+      --ink-2: #475569;
+      --ink-muted: #64748B;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-soft: #EFF6FF;
+      --accent-border: #BFDBFE;
+
+      --green: #15803D;
+      --green-soft: #F0FDF4;
+      --green-border: #BBF7D0;
+      --yellow: #A16207;
+      --yellow-soft: #FEFCE8;
+      --yellow-border: #FDE68A;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --stop-bg: #7F1D1D;
+      --stop-ink: #FFFFFF;
+      --stop-subtle: rgba(255, 255, 255, 0.14);
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --radius-xs: 6px;
+      --header-h: 56px;
+      --bottom-nav-h: 60px;
+
+      --font-display: 'Manrope', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    }
+
+    html.dark {
+      --bg: #0B0F15;
+      --surface: #121821;
+      --surface-subtle: #1A222E;
+      --surface-hover: #222C3B;
+      --border: #242E3D;
+      --border-strong: #334155;
+      --ink: #F1F5F9;
+      --ink-2: #CBD5E1;
+      --ink-muted: #94A3B8;
+      --accent: #60A5FA;
+      --accent-hover: #93C5FD;
+      --accent-soft: #13223A;
+      --accent-border: #1E3A5F;
+
+      --green: #4ADE80;
+      --green-soft: #0C2316;
+      --green-border: #1A472C;
+      --yellow: #FBBF24;
+      --yellow-soft: #261C07;
+      --yellow-border: #523C0C;
+      --red: #F87171;
+      --red-soft: #2B1212;
+      --red-border: #5C1F1F;
+      --stop-bg: #7F1D1D;
+      --stop-ink: #FFFFFF;
+      --stop-subtle: rgba(255, 255, 255, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 15px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    html.dark body {
+      letter-spacing: 0.008em;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar (3-zone contract) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      height: var(--header-h);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-desktop {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    .nav-link {
+      position: relative;
+      background: none;
+      border: 0;
+      padding: 10px 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 160ms ease;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      color: var(--ink);
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -9px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+      transition: background 150ms ease, border-color 150ms ease, transform 120ms ease, color 150ms ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    html.dark .btn-primary {
+      color: #0B1220;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-2);
+      border-color: transparent;
+      padding: 6px 10px;
+      min-height: 36px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
+    .btn-danger:hover {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .context-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sep {
+      opacity: 0.45;
+      user-select: none;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Cards (single elevation, hairline border) */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Traffic Light Hero */
+    .semafor {
+      border-radius: var(--radius);
+      padding: 24px;
+      border: 1px solid var(--border);
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+
+    .semafor-green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .semafor-yellow {
+      background: var(--yellow-soft);
+      border-color: var(--yellow-border);
+    }
+
+    .semafor-red {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .semafor-stop {
+      background: var(--stop-bg);
+      border-color: #991B1B;
+      color: var(--stop-ink);
+    }
+
+    .semafor-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .semafor-state-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .semafor-stop .semafor-state-label,
+    .semafor-stop .semafor-reason,
+    .semafor-stop .semafor-priority {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .semafor-headline {
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .semafor-green .semafor-headline { color: var(--green); }
+    .semafor-yellow .semafor-headline { color: var(--yellow); }
+    .semafor-red .semafor-headline { color: var(--red); }
+    .semafor-stop .semafor-headline { color: #FFFFFF; }
+
+    .semafor-reason {
+      margin-top: 10px;
+      font-size: 0.96rem;
+      line-height: 1.58;
+      color: var(--ink);
+      max-width: 78ch;
+    }
+
+    .semafor-signals {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      text-align: right;
+    }
+
+    .signal-count {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .semafor-green .signal-count { color: var(--green); }
+    .semafor-yellow .signal-count { color: var(--yellow); }
+    .semafor-red .signal-count { color: var(--red); }
+    .semafor-stop .signal-count { color: #FFFFFF; }
+
+    .semafor-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .semafor-stop .semafor-footer {
+      border-top-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .cite-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cite-btn {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      min-height: 28px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      white-space: nowrap;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .cite-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .semafor-stop .cite-btn {
+      background: var(--stop-subtle);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+    }
+
+    .semafor-stop .cite-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+    }
+
+    .semafor-priority {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .notice-inline {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--ink-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .semafor-stop .notice-inline {
+      background: rgba(0, 0, 0, 0.22);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+    }
+
+    .emergency-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: #7F1D1D;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* 3-column metric strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+
+    .kpi-card.clickable {
+      cursor: pointer;
+    }
+
+    .kpi-card.clickable:hover {
+      border-color: var(--border-strong);
+      background: color-mix(in srgb, var(--surface-subtle) 35%, var(--surface));
+    }
+
+    .kpi-card.kpi-active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .kpi-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-link-hint {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .kpi-vo2-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .factor-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .factor-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .factor-item strong {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+
+    .factor-item small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .factor-rating {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .vst-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-2);
+    }
+
+    .vst-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vst-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: #16A34A;
+      display: inline-block;
+    }
+
+    .vst-sq {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: #EA580C;
+      display: inline-block;
+    }
+
+    .vst-band {
+      width: 12px;
+      height: 9px;
+      border-radius: 2px;
+      background: rgba(148, 163, 184, 0.45);
+      display: inline-block;
+    }
+
+    @media (max-width: 767px) {
+      .factor-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .kpi-value small {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .kpi-detail {
+      font-size: 0.8rem;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .kpi-warn {
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    .kpi-bad {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .kpi-ok {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* 2-column main grid */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-even {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    /* Check-in form */
+    .gate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .gate-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+      min-height: 44px;
+    }
+
+    .gate-item:hover {
+      background: var(--surface-subtle);
+    }
+
+    .gate-item.checked {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .gate-item.checked-env {
+      background: var(--yellow-soft);
+      border-color: var(--yellow-border);
+    }
+
+    .gate-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--red);
+      flex-shrink: 0;
+    }
+
+    .gate-item.env input[type="checkbox"] {
+      accent-color: var(--yellow);
+    }
+
+    .gate-text strong {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .gate-text span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .slider-head label {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkin-actions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Segmented control */
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-xs);
+      white-space: nowrap;
+      min-height: 32px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* Workout chart & intervals */
+    .workout-profile {
+      width: 100%;
+      height: 120px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 8px;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th.right, td.right {
+      text-align: right;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: color-mix(in srgb, var(--surface-subtle) 55%, transparent);
+    }
+
+    .fuel-grid {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fuel-item strong {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .fuel-item .mono {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .fuel-item small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Weekly schedule */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .day-col {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 152px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .day-col.dragging {
+      opacity: 0.45;
+    }
+
+    .day-col.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .day-col.today {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+    }
+
+    .day-col.selected {
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .day-body {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .day-sport {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .day-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .day-meta {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-2);
+    }
+
+    .day-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .move-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      padding: 0;
+    }
+
+    .move-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .move-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* SVG Charts */
+    .chart-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chart-tooltip {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--ink-2);
+      min-height: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Calendar */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cal-cell {
+      min-height: 76px;
+      padding: 7px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      font-size: 0.76rem;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      pointer-events: none;
+    }
+
+    .cal-cell.has-act {
+      cursor: pointer;
+    }
+
+    .cal-cell.has-act:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cal-cell.today-cell {
+      border-color: var(--accent);
+    }
+
+    .cal-daynum {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .cal-act-title {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cal-act-meta {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+    }
+
+    /* Knowledge directory & hypotheses */
+    .knowledge-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .k-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: var(--surface);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .k-item:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+    }
+
+    .hyp-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hyp-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 220ms ease;
+    }
+
+    .progress-fill.warn { background: var(--yellow); }
+    .progress-fill.danger { background: var(--red); }
+    .progress-fill.ok { background: var(--green); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .input {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+
+    .input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .service-row {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .service-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .service-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--ink-2);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .link-btn:hover {
+      color: var(--accent);
+    }
+
+    /* Bottom Mobile Nav */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-inner {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      height: var(--bottom-nav-h);
+    }
+
+    .bnav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+
+    .bnav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-body {
+      font-size: 0.92rem;
+      color: var(--ink-2);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: opacity 180ms ease, transform 180ms ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .offline-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--yellow-soft);
+      border: 1px solid var(--yellow-border);
+      color: var(--yellow);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .offline-banner.show {
+      display: block;
+    }
+
+    .zone-bars {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .zone-cell {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      padding: 6px 5px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+    }
+
+    .zone-cell strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.74rem;
+    }
+
+    .zone-cell span {
+      color: var(--ink-muted);
+    }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .pacing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .pacing-cell {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .pacing-cell span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .pacing-cell strong {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-2col, .grid-even {
+        grid-template-columns: 1fr;
+      }
+      .week-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .knowledge-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .topbar-inner {
+        padding: 0 14px;
+        gap: 12px;
+      }
+      .nav-desktop {
+        display: none;
+      }
+      .bottom-nav {
+        display: block;
+      }
+      .container {
+        padding: 16px 14px 28px;
+      }
+      .footer {
+        padding: 18px 14px calc(var(--bottom-nav-h) + 24px + env(safe-area-inset-bottom, 0px));
+      }
+      .toast {
+        bottom: calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .kpi-card {
+        padding: 14px;
+      }
+      .kpi-value {
+        font-size: 1.35rem;
+      }
+      .fuel-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .week-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .pacing-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .semafor {
+        padding: 18px;
+      }
+      .semafor-signals {
+        align-items: flex-start;
+        text-align: left;
+      }
+      .cal-cell {
+        min-height: 58px;
+        padding: 5px;
+      }
+      .cal-act-title {
+        display: none;
+      }
+      .zone-bars {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 400px) {
+      .kpi-grid, .week-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#prehled" class="brand" id="brand-link">Tempo</a>
+
+      <nav class="nav-desktop" aria-label="Hlavní navigace">
+        <button class="nav-link active" data-tab="overview">Přehled</button>
+        <button class="nav-link" data-tab="history">Historie &amp; Audit</button>
+        <button class="nav-link" data-tab="analytics">Analytika &amp; Karty</button>
+        <button class="nav-link" data-tab="race">Závod &amp; Kolo</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" title="Přepnout světlý / tmavý režim" aria-label="Přepnout světlý nebo tmavý režim">
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+        <button class="btn btn-primary" id="sync-btn" type="button">
+          <svg id="sync-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span id="sync-label">Synchronizovat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="offline-banner" class="offline-banner" role="status">
+      Režim offline — používají se uložená lokální data. Export .zwo a ranní check-in fungují i bez připojení.
+    </div>
+
+    <div class="context-strip">
+      <div class="context-meta">
+        <span id="ctx-date">—</span>
+        <span class="sep">·</span>
+        <span id="ctx-source">Načítání plan.json…</span>
+        <span class="sep">·</span>
+        <span id="ctx-sync">Poslední synchronizace: —</span>
+      </div>
+      <div class="context-meta">
+        <button class="btn btn-secondary btn-sm" id="pwa-install-btn" type="button" style="display:none">Instalovat aplikaci</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: PŘEHLED ==================== -->
+    <section id="view-overview" class="view active" aria-label="Hlavní přehled">
+      <div class="stack">
+        <!-- 1. Denní semafor -->
+        <article id="semafor-card" class="semafor semafor-green" aria-live="polite"></article>
+
+        <!-- 2. Přehledové karty z Garminu (kliknutím otevřete historii v grafu) -->
+        <section class="kpi-grid" aria-label="Metriky z Garmin">
+          <article class="kpi-card clickable" id="kpi-vo2max" role="button" tabindex="0" data-metric-card="vo2max" aria-label="VO2 Max — klikněte pro historii"></article>
+          <article class="kpi-card clickable" id="kpi-status" role="button" tabindex="0" data-metric-card="status" aria-label="Stav tréninku — klikněte pro historii"></article>
+          <article class="kpi-card clickable" id="kpi-recovery" role="button" tabindex="0" data-metric-card="recovery" aria-label="Regenerace a stav VST — klikněte pro historii"></article>
+        </section>
+
+        <!-- 2b. Interaktivní graf historie vybrané metriky z Garminu (hned pod kartami) -->
+        <article class="card" id="metric-history-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="overview-chart-title">VO₂ Max · Historie</h2>
+              <p class="card-sub" id="overview-chart-sub">Klepnutím na kartu výše nebo záložku přepnete historii metriky</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <div class="segmented" id="overview-metric-tabs" role="tablist" aria-label="Výběr metriky">
+                <button class="seg-btn active" type="button" data-ov-metric="vo2max">VO₂ Max</button>
+                <button class="seg-btn" type="button" data-ov-metric="status">Stav tréninku</button>
+                <button class="seg-btn" type="button" data-ov-metric="recovery">Regenerace</button>
+              </div>
+              <div class="segmented" id="overview-range-tabs" role="group" aria-label="Časové období">
+                <button class="seg-btn" type="button" data-ov-range="4w">4 týdny</button>
+                <button class="seg-btn active" type="button" data-ov-range="6m">6 měsíců</button>
+                <button class="seg-btn" type="button" data-ov-range="1y">1 rok</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-box" id="ftp-chart-box"></div>
+          <div class="chart-tooltip" id="ftp-chart-tip">Najeďte nebo klepněte na bod grafu pro detail měření.</div>
+          <div id="overview-chart-extra"></div>
+        </article>
+
+        <!-- 3 & 4. Check-in + Dnešní trénink -->
+        <section class="grid-2col">
+          <!-- Check-in (L4 + L2) -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Ranní dotazník a bezpečnostní brána</h2>
+                <p class="card-sub">Okamžitý deterministický přepočet denního semaforu</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="checkin-reset-btn" type="button">Reset</button>
+            </div>
+
+            <div class="gate-list">
+              <label class="gate-item" id="gate-safe01-wrap">
+                <input type="checkbox" id="chk-safe01" />
+                <div class="gate-text">
+                  <strong>Bolest na hrudi, mdloba, dušnost nebo nepravidelný tep</strong>
+                  <span>Karta SAFE-01 · Okamžitý stav STOP a zákaz tréninku (lékař / 112)</span>
+                </div>
+              </label>
+
+              <label class="gate-item" id="gate-safe02-wrap">
+                <input type="checkbox" id="chk-safe02" />
+                <div class="gate-text">
+                  <strong>Horečka nebo celkové příznaky nemoci</strong>
+                  <span>Karta SAFE-02 · Stav STOP / Červená, žádný intenzivní trénink</span>
+                </div>
+              </label>
+
+              <label class="gate-item" id="gate-safe03-wrap">
+                <input type="checkbox" id="chk-safe03" />
+                <div class="gate-text">
+                  <strong>Podezření na REDs, otřes mozku nebo zranění</strong>
+                  <span>Karta SAFE-03 · Stav STOP, předat odborníkovi</span>
+                </div>
+              </label>
+
+              <label class="gate-item env" id="gate-env01-wrap">
+                <input type="checkbox" id="chk-env01" />
+                <div class="gate-text">
+                  <strong>Horko nebo vyšší nadmořská výška dnes</strong>
+                  <span>Karta ENV-01 · Tep a výkon se neporovnávají s běžnou baseline</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="rng-fatigue">Ranní únava (1–10)</label>
+                  <span class="mono" id="val-fatigue">3 / 10</span>
+                </div>
+                <input type="range" id="rng-fatigue" min="1" max="10" step="1" value="3" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="rng-soreness">Bolestivost svalů (1–10)</label>
+                  <span class="mono" id="val-soreness">2 / 10</span>
+                </div>
+                <input type="range" id="rng-soreness" min="1" max="10" step="1" value="2" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="rng-sleepq">Subjektivní kvalita spánku (1–10)</label>
+                  <span class="mono" id="val-sleepq">8 / 10</span>
+                </div>
+                <input type="range" id="rng-sleepq" min="1" max="10" step="1" value="8" />
+              </div>
+
+              <label class="gate-item" id="gate-rpe-wrap" style="margin-top:4px">
+                <input type="checkbox" id="chk-high-rpe" />
+                <div class="gate-text">
+                  <strong>Neobvykle vysoké RPE nebo tep při známém výkonu</strong>
+                  <span>Vnitřní zátěž z předchozí jednotky neodpovídá výkonové baseline</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="checkin-actions">
+              <span class="card-sub" id="checkin-saved-hint">Check-in ještě dnes nebyl potvrzen</span>
+              <button class="btn btn-primary" id="save-checkin-btn" type="button">Uložit check-in</button>
+            </div>
+          </article>
+
+          <!-- Dnešní trénink -->
+          <article class="card" id="workout-card" style="display:flex;flex-direction:column;"></article>
+        </section>
+
+        <!-- 5a. Týdenní rozvrh -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Týdenní rozvrh (7 dnů)</h2>
+              <p class="card-sub">Dny lze přesouvat přetažením nebo šipkami ← / → · Změna dneška se okamžitě projeví v kartě tréninku</p>
+            </div>
+            <div class="context-meta" id="week-summary-meta"></div>
+          </div>
+          <div class="week-grid" id="week-grid"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: HISTORIE, KALENDÁŘ & AUDIT ==================== -->
+    <section id="view-history" class="view" aria-label="Historie, kalendář a auditní log">
+      <div class="stack">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Kalendář dokončených aktivit</h2>
+              <p class="card-sub">Přehled tréninků stažených z Garmin Connect Personal API · Klepnutím na den zobrazíte detail</p>
+            </div>
+            <div class="segmented" id="sport-filter">
+              <button class="seg-btn active" data-sport="all" type="button">Vše</button>
+              <button class="seg-btn" data-sport="Kolo" type="button">Kolo</button>
+              <button class="seg-btn" data-sport="Běh" type="button">Běh</button>
+              <button class="seg-btn" data-sport="Síla" type="button">Síla</button>
+            </div>
+          </div>
+
+          <div class="cal-head">
+            <button class="btn btn-secondary btn-sm" id="cal-prev" type="button">← Předchozí</button>
+            <h3 id="cal-month-title" style="font-size:1.05rem;font-weight:700;">—</h3>
+            <button class="btn btn-secondary btn-sm" id="cal-next" type="button">Další →</button>
+          </div>
+
+          <div class="cal-weekdays">
+            <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Auditní log rozhodnutí semaforu</h2>
+              <p class="card-sub">Neměnný záznam (pouze přidávání) · Kdy a proč byl plán upraven, včetně citovaných znalostních karet</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="export-audit-btn" type="button">Exportovat JSON</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Čas</th>
+                  <th>Událost</th>
+                  <th>Stav</th>
+                  <th>Signály</th>
+                  <th>Citované karty</th>
+                  <th>Poznámka</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ANALYTIKA & SAMOUČENÍ ==================== -->
+    <section id="view-analytics" class="view" aria-label="Analytika a samoučení">
+      <div class="stack">
+        <section class="grid-even">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">7denní VST (HRV) v 60denním pásmu</h2>
+                <p class="card-sub">Jediná odchylná noc sama plán nemění — sleduje se trend vůči osobnímu normálu</p>
+              </div>
+              <div class="cite-row">
+                <button class="cite-btn" type="button" data-card="HRV-01">[HRV-01]</button>
+                <button class="cite-btn" type="button" data-card="HRV-02">[HRV-02]</button>
+              </div>
+            </div>
+            <div class="chart-box" id="hrv-chart-box"></div>
+            <div class="chart-tooltip" id="hrv-chart-tip">Klepněte na den v grafu pro zobrazení denní hodnoty a 7denního průměru.</div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Výkonová křivka a odolnost</h2>
+                <p class="card-sub">Aktuální maxima proti sezonnímu vrcholu · Identifikace silných a slabých stránek</p>
+              </div>
+              <div class="cite-row">
+                <button class="cite-btn" type="button" data-card="PHY-02">[PHY-02]</button>
+                <button class="cite-btn" type="button" data-card="PHY-03">[PHY-03]</button>
+                <button class="cite-btn" type="button" data-card="PHY-04">[PHY-04]</button>
+              </div>
+            </div>
+            <div class="chart-box" id="power-curve-box"></div>
+            <div id="power-curve-summary" class="chart-tooltip" style="margin-top:10px;"></div>
+          </article>
+        </section>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Vlastní hypotézy (vrstva L5)</h2>
+              <p class="card-sub">Osobní pozorování ve zkušebním režimu · Každá změna stavu je uložená a lze ji vrátit zpět</p>
+            </div>
+            <div class="context-meta">
+              <button class="btn btn-secondary btn-sm" id="hyp-rollback-btn" type="button" disabled>Vrátit poslední změnu</button>
+              <button class="btn btn-primary btn-sm" id="hyp-add-btn" type="button">Nová hypotéza</button>
+            </div>
+          </div>
+          <div id="hypotheses-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Schválené znalostní karty (vrstva L1)</h2>
+              <p class="card-sub">Deterministická pravidla, na kterých stojí rozhodování semaforu a trenérské poznámky</p>
+            </div>
+            <input type="search" id="kb-search" class="input" placeholder="Hledat ID nebo téma…" style="min-height:36px;width:220px;" />
+          </div>
+          <div class="knowledge-list" id="knowledge-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ZÁVOD, CÍL & VYBAVENÍ ==================== -->
+    <section id="view-race" class="view" aria-label="Závod, cíl a vybavení">
+      <div class="stack">
+        <section class="grid-even">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Cílový závod a výpočet pacingu</h2>
+                <p class="card-sub">Nastavení cíle sezóny s odlehčením (taper) a orientační výživovou strategií</p>
+              </div>
+              <div class="cite-row">
+                <button class="cite-btn" type="button" data-card="LOAD-02">[LOAD-02]</button>
+                <button class="cite-btn" type="button" data-card="LOAD-03">[LOAD-03]</button>
+                <button class="cite-btn" type="button" data-card="NUT-01">[NUT-01]</button>
+              </div>
+            </div>
+
+            <form id="race-form" class="form-grid">
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="race-name">Název závodu nebo výzvy</label>
+                <input id="race-name" class="input" type="text" />
+              </div>
+              <div class="field">
+                <label for="race-month">Měsíc / rok</label>
+                <input id="race-month" class="input" type="month" />
+              </div>
+              <div class="field">
+                <label for="race-mode">Cílové tempo</label>
+                <select id="race-mode" class="input">
+                  <option value="steady">Jisté dokončení (IF ~0,70)</option>
+                  <option value="tempo" selected>Vyrovnaný výkon (IF ~0,76)</option>
+                  <option value="aggro">Agresivní čas (IF ~0,82)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="race-distance">Délka trasy (km)</label>
+                <input id="race-distance" class="input mono" type="number" min="10" max="400" step="1" />
+              </div>
+              <div class="field">
+                <label for="race-elev">Převýšení (m)</label>
+                <input id="race-elev" class="input mono" type="number" min="0" max="8000" step="50" />
+              </div>
+              <div class="field">
+                <label for="athlete-weight">Tělesná hmotnost (kg)</label>
+                <input id="athlete-weight" class="input mono" type="number" min="40" max="130" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="athlete-ftp-edit">Ruční úprava FTP (W)</label>
+                <input id="athlete-ftp-edit" class="input mono" type="number" min="100" max="550" step="1" />
+              </div>
+              <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end; margin-top:4px;">
+                <button class="btn btn-primary" type="submit">Přepočítat a uložit</button>
+              </div>
+            </form>
+
+            <div class="pacing-grid" id="pacing-output"></div>
+            <div class="notice-inline" id="load-phase-notice" style="margin-top:14px;"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Servisní počítadlo kilometrů kola</h2>
+                <p class="card-sub">Automatické přičítání po jízdách nebo ruční připočtení ujetých kilometrů</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="add-km-btn" type="button">+ Přidat km</button>
+            </div>
+            <div id="service-list"></div>
+          </article>
+        </section>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Soukromé napojení na Garmin Connect Personal API</h2>
+              <p class="card-sub">Serverový proxy s 24h výměnou tokenu a zálohou přes ./plan.json bez odhalení klíče v prohlížeči</p>
+            </div>
+            <div class="context-meta">
+              <button class="btn btn-primary btn-sm" id="garmin-proxy-sync-btn" type="button">Načíst z Garmin API</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                Nahrát plan.json
+                <input type="file" id="import-plan-input" accept=".json,application/json" style="display:none;" />
+              </label>
+              <button class="btn btn-secondary btn-sm" id="export-backup-btn" type="button">Export zálohy</button>
+              <button class="btn btn-ghost btn-sm" id="reset-all-btn" type="button">Obnovit výchozí</button>
+            </div>
+          </div>
+          <div class="notice-inline" id="garmin-api-status-box" style="margin:0 0 12px;">
+            Zjišťuji stav serverového napojení na Garmin Connect Personal API…
+          </div>
+          <p style="font-size:0.88rem;color:var(--ink-2);line-height:1.6;">
+            Osobní API klíč se nikdy nevkládá do prohlížeče ani do kódu stránky. Nastavte proměnnou <span class="mono">GARMIN_PERSONAL_API_KEY</span> v panelu <strong>Secrets</strong> (nebo v lokálním souboru <span class="mono">.env</span>). Backendový server ji vymění za dočasný 24hodinový token, stáhne noční HRV, spánek, denní souhrn a aktivity a vrátí je do aplikace. Pokud klíč není nastaven nebo soubor běží samostatně bez serveru, Tempo automaticky použije <span class="mono">./plan.json</span>. Protože úroveň Personal API neumožňuje automatický push tréninků zpět do hodinek Garmin (dostupné až od úrovně Starter), exportuje Tempo soubory <span class="mono">.zwo</span> přímo v prohlížeči.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <span>Data: Garmin Connect Personal API</span>
+      <span class="sep"> · </span>
+      <span>Asistence: Google Gemini</span>
+      <span class="sep"> · </span>
+      <span>Data nejsou používána k trénování vlastních AI modelů</span>
+    </div>
+    <div class="footer-links">
+      <button class="link-btn" type="button" id="footer-kb-btn">Znalostní karty L1</button>
+      <button class="link-btn" type="button" id="footer-ios-btn">Návod pro iOS / iPadOS</button>
+      <span>Soukromé nekomerční použití</span>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobilní navigace">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn active" data-tab="overview" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Přehled</span>
+      </button>
+      <button class="bnav-btn" data-tab="history" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Historie</span>
+      </button>
+      <button class="bnav-btn" data-tab="analytics" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Analytika</span>
+      </button>
+      <button class="bnav-btn" data-tab="race" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>
+        <span>Závod</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-title" style="font-size:1.15rem;font-weight:700;">—</h3>
+          <p id="modal-sub" class="card-sub"></p>
+        </div>
+        <button class="icon-btn" id="modal-close" type="button" aria-label="Zavřít dialog">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'tempo_athlete_os_state_v2';
+
+      /* ======================== L1 ZNALOSTNÍ KARTY ======================== */
+      var KNOWLEDGE_CARDS = [
+        {
+          id: 'SAFE-01',
+          layer: 'L2 · Bezpečnost',
+          title: 'Kardiologické varovné příznaky',
+          rule: 'Bolest na hrudi, mdloba, nevysvětlená dušnost nebo nepravidelný tep okamžitě spouštějí stav STOP.',
+          action: 'Zákaz tréninku. Doporučení kontaktovat lékaře nebo tísňovou linku 112. Toto pravidlo má absolutní přednost před všemi výkonnostními cíli.'
+        },
+        {
+          id: 'SAFE-02',
+          layer: 'L2 · Bezpečnost',
+          title: 'Horečka a systémová nemoc',
+          rule: 'Horečka nebo celkové příznaky nemoci (bolesti kloubů, zimnice, výrazná malátnost) přepínají systém do STOP / Červené.',
+          action: 'Žádný intenzivní trénink. Při horečce úplný klid a dostatek tekutin až do odeznění příznaků.'
+        },
+        {
+          id: 'SAFE-03',
+          layer: 'L2 · Bezpečnost',
+          title: 'REDs, otřes mozku nebo akutní zranění',
+          rule: 'Podezření na relativní energetický deficit ve sportu (REDs), otřes mozku nebo zranění aktivuje stav STOP.',
+          action: 'Zastavit zátěž a předat posouzení sportovnímu lékaři, fyzioterapeutovi nebo nutričnímu specialistovi.'
+        },
+        {
+          id: 'HRV-01',
+          layer: 'L1 · Regenerace',
+          title: '7denní průměr HRV vůči 60dennímu pásmu',
+          rule: 'Sleduje se 7denní klouzavý průměr noční variability srdeční frekvence (VST/HRV) proti osobnímu 60dennímu normálu (min–max). Mimo pásmo pod i nad se počítá jako nepříznivý signál.',
+          action: 'Vyhodnocení probíhá deterministicky bez proprietárního skóre Garmin Training Readiness.'
+        },
+        {
+          id: 'HRV-02',
+          layer: 'L1 · Regenerace',
+          title: 'Jedna odchylná noc sama plán nemění',
+          rule: 'Jednorázový pokles nebo skok HRV za jedinou noc má vysoký šum (pozdní jídlo, stres, cestování) a sám o sobě nikdy neupravuje trénink.',
+          action: 'Plán se upravuje až při souběhu více nepříznivých signálů (≥ 2 žlutá, ≥ 3 červená) nebo při odchylce 7denního průměru.'
+        },
+        {
+          id: 'HRV-03',
+          layer: 'L1 · Regenerace',
+          title: 'Vysoké HRV mimo pásmo (parasympatická saturace)',
+          rule: 'Neobvykle vysoký 7denní průměr HRV nad 60denní pásmo může značit hlubší únavu stejně jako pokles pod pásmo.',
+          action: 'Počítá se jako nepříznivý signál a vyžaduje potvrzení subjektivního pocitu v ranním dotazníku.'
+        },
+        {
+          id: 'REC-01',
+          layer: 'L1 · Regenerace',
+          title: 'Více-signálové rozhodnutí semaforu',
+          rule: 'Sledují se signály: 7d HRV mimo 60d pásmo, zvýšený klidový tep (+4 bpm a více nad baseline), spánek pod 7 hodin, špatný subjektivní pocit (únava/bolest ≥ 7 nebo kvalita spánku ≤ 4), neobvykle vysoké RPE/tep při známém výkonu.',
+          action: '≤ 1 signál = Zelená (plán beze změny, bez přidávání zátěže). 2 signály = Žlutá (stejná délka, pouze Z1/Z2). ≥ 3 signály = Červená (volno nebo lehká Z1).'
+        },
+        {
+          id: 'PHY-01',
+          layer: 'L1 · Fyziologie',
+          title: 'Zóny odvozené od FTP se schválením sportovce',
+          rule: 'Výkonové zóny (Z1–Z6) se počítají z funkčního prahového výkonu (FTP). Při stabilní změně výkonnosti systém pouze navrhne aktualizaci.',
+          action: 'Přepočet zón vyžaduje vědomé potvrzení sportovcem (úroveň autonomie L3) a zapíše se do auditního logu.'
+        },
+        {
+          id: 'PHY-02',
+          layer: 'L1 · Fyziologie',
+          title: 'Výkonová křivka (5 s – 60 min)',
+          rule: 'Porovnání maximálních výkonů v 5 s, 1 min, 5 min, 20 min a 60 min odhaluje profil jezdce a silné / slabé stránky.',
+          action: 'Využívá se k cílenému výběru bloků podle požadavků hlavního závodu.'
+        },
+        {
+          id: 'PHY-03',
+          layer: 'L1 · Fyziologie',
+          title: 'Aerobní decoupling (> 5 %)',
+          rule: 'Pokud poměr tepu vůči výkonu (Pw:Hr drift) v delší rovnoměrné jízdě přesáhne 5 %, signalizuje to nedostatečnou aerobní vytrvalost, horko nebo dehydrataci.',
+          action: 'Zkontrolovat pitný režim, sacharidy a zařadit více základního objemu v Z2 před přidáním intenzity.'
+        },
+        {
+          id: 'PHY-04',
+          layer: 'L1 · Fyziologie',
+          title: 'Durability po vykonané práci',
+          rule: 'Pro silniční závody je klíčový výkon až po vysokém energetickém výdeji (např. po 2 000 kJ), ne jen v čerstvém stavu.',
+          action: 'U dlouhých tréninků sledovat pokles 5min/20min výkonu na konci jízdy oproti čerstvému maximu.'
+        },
+        {
+          id: 'ENV-01',
+          layer: 'L1 · Prostředí',
+          title: 'Horko a nadmořská výška',
+          rule: 'V horku nebo vyšší nadmořské výšce přirozeně stoupá tep a klesá maximální udržitelný výkon vlivem termoregulace a nižšího parciálního tlaku kyslíku.',
+          action: 'V těchto dnech neporovnávat tep/výkon ani aerobní drift proti standardní baseline a navýšit hydrataci.'
+        },
+        {
+          id: 'LOAD-01',
+          layer: 'L1 · Objem a zátěž',
+          title: 'Polarizované / pyramidální rozložení',
+          rule: 'Většina týdenního objemu probíhá v nízké intenzitě (Z1–Z2), doplněná cílenými kvalitními bloky. Poměr zátěže (ACWR) se nepoužívá jako prediktor zranění.',
+          action: 'Prudký týdenní skok objemu (> 20 % nad 4týdenní průměr) se zobrazuje pouze jako informační upozornění.'
+        },
+        {
+          id: 'LOAD-02',
+          layer: 'L1 · Objem a zátěž',
+          title: 'Odlehčovací týden (deload)',
+          rule: 'Po každých 2–3 týdnech postupného navyšování zátěže následuje odlehčovací týden s nižším objemem.',
+          action: 'Umožní superkompenzaci a snižuje riziko kumulativní únavy před dalším blokem.'
+        },
+        {
+          id: 'LOAD-03',
+          layer: 'L1 · Objem a zátěž',
+          title: 'Předzávodní ladění (taper)',
+          rule: '1–2 týdny před hlavním závodem výrazně snížit objem (o 30–50 %), ale zachovat krátké doteky intenzity.',
+          action: 'Udržuje neuromuskulární připravenost bez prohlubování únavy.'
+        },
+        {
+          id: 'NUT-01',
+          layer: 'L1 · Výživa',
+          title: 'Sacharidy při jízdě (30–90 g/h)',
+          rule: 'Základní rozsah příjmu sacharidů při vytrvalostní jízdě je 30–60 g/h. U dlouhých náročných jízd a závodů až 90 g/h po postupném nácviku trávení.',
+          action: 'Doplnit předtréninkové sacharidy a po jízdě kombinaci sacharidů a bílkovin pro obnovu glykogenu.'
+        }
+      ];
+
+      /* ======================== VÝCHOZÍ DATA (FALLBACK) ======================== */
+      var DEFAULT_PLAN = {
+        schemaVersion: '1.1',
+        source: 'Garmin Connect (hodnoty z fenix 8 - 51mm, AMOLED)',
+        generatedAt: new Date().toISOString(),
+        athlete: {
+          name: 'Sportovec',
+          ftp: 286,
+          weightKg: 72.5,
+          maxHr: 189,
+          device: 'fenix 8 - 51mm, AMOLED'
+        },
+        biometrics: {
+          date: new Date().toISOString().slice(0, 10),
+          hrvLastNightMs: 89,
+          hrv7dAvgMs: 93,
+          hrv60dBandMin: 83,
+          hrv60dBandMax: 113,
+          hrvStatus: 'Vyvážený',
+          rhrTodayBpm: 50,
+          rhr60dBaselineBpm: 48,
+          sleepHours: 7.4,
+          sleepScore: 81,
+          bodyBatteryMorning: 74,
+          stressAvg: 26,
+          hrDriftPct: 3.4,
+          dataComplete: true
+        },
+        vo2max: {
+          current: 52,
+          trainingStatusFactor: 50,
+          rating: 'Vynikající',
+          ageGroup: 'muži ve věku 50–59',
+          percentileText: 'Patříte mezi 5 % nejlepších vašeho věku a pohlaví.',
+          history: {
+            '4w': [
+              { date: '2026-11-02', value: 51, rating: 'Vynikající', note: 'Běh venku' },
+              { date: '2026-11-09', value: 51, rating: 'Vynikající', note: 'Vytrvalostní blok' },
+              { date: '2026-11-16', value: 52, rating: 'Vynikající', note: 'Zlepšení prahového tempa' },
+              { date: '2026-11-23', value: 52, rating: 'Vynikající', note: 'Udrženo' },
+              { date: '2026-11-29', value: 52, rating: 'Vynikající', note: 'Nejnovější odhad Garmin' }
+            ],
+            '6m': [
+              { date: '2026-06-28', value: 49, rating: 'Velmi dobrý', note: 'Letní základ' },
+              { date: '2026-07-26', value: 50, rating: 'Vynikající', note: 'Objem v kopcích' },
+              { date: '2026-08-30', value: 50, rating: 'Vynikající', note: 'Stabilní stav' },
+              { date: '2026-09-27', value: 51, rating: 'Vynikající', note: 'Podzimní blok' },
+              { date: '2026-10-25', value: 51, rating: 'Vynikající', note: 'Konzistentní Z2/Z4' },
+              { date: '2026-11-29', value: 52, rating: 'Vynikající', note: 'Nejnovější odhad Garmin' }
+            ],
+            '1y': [
+              { date: '2025-12-20', value: 47, rating: 'Dobrý', note: 'Zimní start' },
+              { date: '2026-02-15', value: 48, rating: 'Velmi dobrý', note: 'Trenažér Rouvy' },
+              { date: '2026-04-19', value: 49, rating: 'Velmi dobrý', note: 'Jarní objem' },
+              { date: '2026-06-28', value: 49, rating: 'Velmi dobrý', note: 'Letní základ' },
+              { date: '2026-08-30', value: 50, rating: 'Vynikající', note: 'Závodní blok' },
+              { date: '2026-10-25', value: 51, rating: 'Vynikající', note: 'Podzimní VO2max' },
+              { date: '2026-11-29', value: 52, rating: 'Vynikající', note: 'Nejnovější odhad Garmin' }
+            ]
+          }
+        },
+        trainingStatus: {
+          status: 'Podtrénování',
+          loadFocus: 'Nízko aerobní',
+          summary: 'Zdá se, že trénujete méně, což začíná ovlivňovat stav tréninku. Pokud chcete vidět zlepšení, zvyšte tréninkovou zátěž.',
+          device: 'fenix 8 - 51mm, AMOLED',
+          acuteLoad: 73,
+          acuteLoadRating: 'Nízká',
+          vo2maxFactor: 50,
+          vo2maxFactorRating: 'Vynikající',
+          history: {
+            '4w': [
+              { date: '2026-11-02', acuteLoad: 310, status: 'Udržovací', focus: 'Vyvážené' },
+              { date: '2026-11-09', acuteLoad: 265, status: 'Regenerace', focus: 'Nízko aerobní' },
+              { date: '2026-11-16', acuteLoad: 190, status: 'Udržovací', focus: 'Nízko aerobní' },
+              { date: '2026-11-23', acuteLoad: 118, status: 'Podtrénování', focus: 'Nízko aerobní' },
+              { date: '2026-11-29', acuteLoad: 73, status: 'Podtrénování', focus: 'Nízko aerobní' }
+            ],
+            '6m': [
+              { date: '2026-06-28', acuteLoad: 420, status: 'Produktivní', focus: 'Vyvážené' },
+              { date: '2026-07-26', acuteLoad: 465, status: 'Produktivní', focus: 'Vysoko aerobní' },
+              { date: '2026-08-30', acuteLoad: 390, status: 'Udržovací', focus: 'Vyvážené' },
+              { date: '2026-09-27', acuteLoad: 440, status: 'Produktivní', focus: 'Vyvážené' },
+              { date: '2026-10-25', acuteLoad: 325, status: 'Udržovací', focus: 'Nízko aerobní' },
+              { date: '2026-11-29', acuteLoad: 73, status: 'Podtrénování', focus: 'Nízko aerobní' }
+            ],
+            '1y': [
+              { date: '2025-12-20', acuteLoad: 210, status: 'Udržovací', focus: 'Nízko aerobní' },
+              { date: '2026-02-15', acuteLoad: 340, status: 'Produktivní', focus: 'Vyvážené' },
+              { date: '2026-04-19', acuteLoad: 410, status: 'Produktivní', focus: 'Vyvážené' },
+              { date: '2026-06-28', acuteLoad: 420, status: 'Produktivní', focus: 'Vyvážené' },
+              { date: '2026-08-30', acuteLoad: 390, status: 'Udržovací', focus: 'Vyvážené' },
+              { date: '2026-10-25', acuteLoad: 325, status: 'Udržovací', focus: 'Nízko aerobní' },
+              { date: '2026-11-29', acuteLoad: 73, status: 'Podtrénování', focus: 'Nízko aerobní' }
+            ]
+          }
+        },
+        hrvSeries: [
+          { date: '2026-11-02', daily: null, avg7d: null, status: 'missing', bandMin: null, bandMax: null },
+          { date: '2026-11-03', daily: null, avg7d: null, status: 'missing', bandMin: null, bandMax: null },
+          { date: '2026-11-04', daily: null, avg7d: null, status: 'missing', bandMin: null, bandMax: null },
+          { date: '2026-11-05', daily: null, avg7d: null, status: 'missing', bandMin: null, bandMax: null },
+          { date: '2026-11-06', daily: null, avg7d: null, status: 'missing', bandMin: null, bandMax: null },
+          { date: '2026-11-07', daily: 88, avg7d: 88, status: 'balanced', bandMin: 85, bandMax: 115 },
+          { date: '2026-11-08', daily: 86, avg7d: 87, status: 'balanced', bandMin: 85, bandMax: 115 },
+          { date: '2026-11-09', daily: null, avg7d: null, status: 'missing', bandMin: null, bandMax: null },
+          { date: '2026-11-10', daily: 85, avg7d: 86, status: 'unbalanced', bandMin: 85, bandMax: 115 },
+          { date: '2026-11-11', daily: 82, avg7d: 84, status: 'unbalanced', bandMin: 85, bandMax: 115 },
+          { date: '2026-11-12', daily: 82, avg7d: 83, status: 'unbalanced', bandMin: 85, bandMax: 115 },
+          { date: '2026-11-13', daily: 81, avg7d: 82, status: 'unbalanced', bandMin: 85, bandMax: 115 },
+          { date: '2026-11-14', daily: 83, avg7d: 82, status: 'unbalanced', bandMin: 85, bandMax: 114 },
+          { date: '2026-11-15', daily: 84, avg7d: 83, status: 'unbalanced', bandMin: 85, bandMax: 114 },
+          { date: '2026-11-16', daily: 84, avg7d: 83, status: 'unbalanced', bandMin: 85, bandMax: 114 },
+          { date: '2026-11-17', daily: null, avg7d: null, status: 'missing', bandMin: null, bandMax: null },
+          { date: '2026-11-18', daily: null, avg7d: null, status: 'missing', bandMin: null, bandMax: null },
+          { date: '2026-11-19', daily: 96, avg7d: 96, status: 'balanced', bandMin: 84, bandMax: 114 },
+          { date: '2026-11-20', daily: 99, avg7d: 97, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-21', daily: 97, avg7d: 97, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-22', daily: 97, avg7d: 97, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-23', daily: 96, avg7d: 97, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-24', daily: 97, avg7d: 97, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-25', daily: 96, avg7d: 97, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-26', daily: 92, avg7d: 96, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-27', daily: 90, avg7d: 95, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-28', daily: 91, avg7d: 94, status: 'balanced', bandMin: 83, bandMax: 113 },
+          { date: '2026-11-29', daily: 89, avg7d: 93, status: 'balanced', bandMin: 83, bandMax: 113 }
+        ],
+        powerCurve: [
+          { label: '5 s', seconds: 5, current: 985, seasonBest: 1030, profileNote: 'Sprint' },
+          { label: '1 min', seconds: 60, current: 512, seasonBest: 534, profileNote: 'Anaerobní kapacita' },
+          { label: '5 min', seconds: 300, current: 348, seasonBest: 360, profileNote: 'VO2max' },
+          { label: '20 min', seconds: 1200, current: 309, seasonBest: 309, profileNote: 'Práh (FTP)' },
+          { label: '60 min', seconds: 3600, current: 274, seasonBest: 278, profileNote: 'Vytrvalostní tempo' }
+        ],
+        load: {
+          currentWeekTss: 412,
+          previous4wAvgTss: 368,
+          blockWeekIndex: 2,
+          totalBikeKmSeason: 5420
+        },
+        activities: [
+          { date: '2026-12-25', sport: 'Kolo', title: 'Vytrvalostní základ Z2', durationMin: 95, distanceKm: 46.2, elevationM: 520, avgPowerW: 189, normPowerW: 197, energyKj: 1080, decouplingPct: 2.8, rpe: 4, tss: 71 },
+          { date: '2026-12-23', sport: 'Kolo', title: 'Sweet Spot 3 × 15 min', durationMin: 78, distanceKm: 39.4, elevationM: 410, avgPowerW: 218, normPowerW: 244, energyKj: 1020, decouplingPct: 3.4, rpe: 7, tss: 84 },
+          { date: '2026-12-21', sport: 'Běh', title: 'Klidný aerobní běh', durationMin: 45, distanceKm: 8.4, elevationM: 95, avgPowerW: null, normPowerW: null, energyKj: 510, decouplingPct: 2.1, rpe: 4, tss: 46 },
+          { date: '2026-12-20', sport: 'Kolo', title: 'Dlouhá vytrvalost (2000+ kJ)', durationMin: 175, distanceKm: 86.5, elevationM: 1140, avgPowerW: 196, normPowerW: 212, energyKj: 2058, decouplingPct: 5.6, rpe: 7, tss: 152, note: 'Po 2000 kJ pokles 5min výkonu o 6 %' },
+          { date: '2026-12-18', sport: 'Síla', title: 'Silový blok – dolní končetiny', durationMin: 50, distanceKm: 0, elevationM: 0, avgPowerW: null, normPowerW: null, energyKj: 290, decouplingPct: null, rpe: 6, tss: 38 },
+          { date: '2026-12-16', sport: 'Kolo', title: 'VO2max 5 × 4 min (Rouvy)', durationMin: 65, distanceKm: 32.0, elevationM: 640, avgPowerW: 225, normPowerW: 261, energyKj: 878, decouplingPct: 4.1, rpe: 8, tss: 82 }
+        ]
+      };
+
+      var DEFAULT_WEEK = [
+        {
+          id: 'w-rest', sport: 'Volno', title: 'Kompenzace & mobilita', durationMin: 0, tss: 0, intensity: 'Regenerace',
+          description: 'Den bez strukturované zátěže. Lehké protažení a kvalitní spánek.',
+          blocks: []
+        },
+        {
+          id: 'w-ss', sport: 'Kolo', title: 'Sweet Spot 3 × 12 min', durationMin: 72, tss: 74, intensity: 'Intenzita',
+          description: 'Rozvoj udržitelného prahového tempa s kontrolovanou kadencí 85–95 rpm.',
+          blocks: [
+            { type: 'warmup', label: 'Rozjetí', min: 12, pLow: 0.50, pHigh: 0.68, zone: 'Z1–Z2', cadence: '85–92 rpm' },
+            { type: 'steady', label: 'Sweet Spot 1', min: 12, pLow: 0.88, pHigh: 0.90, zone: 'Z3–Z4', cadence: '88–94 rpm' },
+            { type: 'steady', label: 'Vyjetí', min: 5, pLow: 0.55, pHigh: 0.55, zone: 'Z1', cadence: '85 rpm' },
+            { type: 'steady', label: 'Sweet Spot 2', min: 12, pLow: 0.88, pHigh: 0.90, zone: 'Z3–Z4', cadence: '88–94 rpm' },
+            { type: 'steady', label: 'Vyjetí', min: 5, pLow: 0.55, pHigh: 0.55, zone: 'Z1', cadence: '85 rpm' },
+            { type: 'steady', label: 'Sweet Spot 3', min: 12, pLow: 0.89, pHigh: 0.91, zone: 'Z3–Z4', cadence: '86–92 rpm' },
+            { type: 'cooldown', label: 'Uklidnění', min: 14, pLow: 0.62, pHigh: 0.45, zone: 'Z1', cadence: '80–85 rpm' }
+          ]
+        },
+        {
+          id: 'w-run', sport: 'Běh', title: 'Lehký aerobní běh', durationMin: 45, tss: 44, intensity: 'Základ',
+          description: 'Rovnoměrný běh v konverzačním tempu pro udržení obecné vytrvalosti.',
+          blocks: [
+            { type: 'warmup', label: 'Rozklus', min: 10, pLow: 0.58, pHigh: 0.65, zone: 'Z1–Z2', cadence: '168 spm' },
+            { type: 'steady', label: 'Aerobní běh', min: 28, pLow: 0.68, pHigh: 0.72, zone: 'Z2', cadence: '174 spm' },
+            { type: 'cooldown', label: 'Výklus', min: 7, pLow: 0.58, pHigh: 0.52, zone: 'Z1', cadence: '165 spm' }
+          ]
+        },
+        {
+          id: 'w-strength', sport: 'Síla', title: 'Síla nohou a core', durationMin: 50, tss: 38, intensity: 'Síla',
+          description: 'Dřepy, bulharské dřepy, rumunský mrtvý tah a stabilita trupu.',
+          blocks: [
+            { type: 'warmup', label: 'Mobilita & aktivace', min: 10, pLow: 0.45, pHigh: 0.55, zone: 'Z1', cadence: '—' },
+            { type: 'steady', label: 'Silový blok (3–4 série)', min: 30, pLow: 0.65, pHigh: 0.70, zone: 'Síla', cadence: '—' },
+            { type: 'cooldown', label: 'Core & uvolnění', min: 10, pLow: 0.45, pHigh: 0.45, zone: 'Z1', cadence: '—' }
+          ]
+        },
+        {
+          id: 'w-z2', sport: 'Kolo', title: 'Vytrvalost Z2 + kadence', durationMin: 90, tss: 68, intensity: 'Základ',
+          description: 'Konzistentní aerobní základ bez přetížení. Ideální pro nácvik výživy.',
+          blocks: [
+            { type: 'warmup', label: 'Rozjetí', min: 15, pLow: 0.50, pHigh: 0.65, zone: 'Z1–Z2', cadence: '85–90 rpm' },
+            { type: 'steady', label: 'Aerobní základ', min: 30, pLow: 0.67, pHigh: 0.70, zone: 'Z2', cadence: '88–95 rpm' },
+            { type: 'steady', label: 'Vyšší kadence', min: 10, pLow: 0.68, pHigh: 0.71, zone: 'Z2', cadence: '98–102 rpm' },
+            { type: 'steady', label: 'Aerobní základ', min: 25, pLow: 0.67, pHigh: 0.70, zone: 'Z2', cadence: '86–92 rpm' },
+            { type: 'cooldown', label: 'Vyjetí', min: 10, pLow: 0.60, pHigh: 0.45, zone: 'Z1', cadence: '80 rpm' }
+          ]
+        },
+        {
+          id: 'w-vo2', sport: 'Kolo', title: 'VO2max 5 × 4 min', durationMin: 68, tss: 84, intensity: 'Intenzita',
+          description: 'Hlavní sobotní blok na zvýšení maximální spotřeby kyslíku.',
+          blocks: [
+            { type: 'warmup', label: 'Rozjetí', min: 14, pLow: 0.50, pHigh: 0.72, zone: 'Z1–Z2', cadence: '90 rpm' },
+            { type: 'intervals', label: '5 × (4 min / 4 min)', min: 40, repeats: 5, onMin: 4, offMin: 4, pOn: 1.12, pOff: 0.52, pLow: 1.12, pHigh: 1.12, zone: 'Z5', cadence: '95–102 rpm' },
+            { type: 'cooldown', label: 'Uklidnění', min: 14, pLow: 0.60, pHigh: 0.45, zone: 'Z1', cadence: '82 rpm' }
+          ]
+        },
+        {
+          id: 'w-long', sport: 'Kolo', title: 'Dlouhá vytrvalost (Z2)', durationMin: 150, tss: 122, intensity: 'Základ',
+          description: 'Dlouhá jízda pro aerobní efektivitu a durability. Sledovat drift tepu (PHY-03).',
+          blocks: [
+            { type: 'warmup', label: 'Rozjetí', min: 15, pLow: 0.50, pHigh: 0.66, zone: 'Z1–Z2', cadence: '85 rpm' },
+            { type: 'steady', label: 'Dlouhé Z2', min: 120, pLow: 0.65, pHigh: 0.72, zone: 'Z2', cadence: '84–92 rpm' },
+            { type: 'cooldown', label: 'Vyjetí', min: 15, pLow: 0.62, pHigh: 0.45, zone: 'Z1', cadence: '80 rpm' }
+          ]
+        }
+      ];
+
+      var DEFAULT_HYPOTHESES = [
+        {
+          id: 'H-0001',
+          statement: 'Po noci se spánkem pod 6 h je druhý den tep při stejném výkonu (200 W) o ≥ 5 bpm vyšší.',
+          obsCount: 6,
+          targetObs: 10,
+          status: 'Testování'
+        },
+        {
+          id: 'H-0002',
+          statement: 'V teplotách nad 26 °C stoupá aerobní drift po 90 min nad 5 % bez zvýšení sodíku a tekutin.',
+          obsCount: 3,
+          targetObs: 10,
+          status: 'Stínový režim'
+        },
+        {
+          id: 'H-0003',
+          statement: 'Po silovém tréninku nohou do 24 h klesá maximální 1min výkon zhruba o 4–6 %.',
+          obsCount: 10,
+          targetObs: 10,
+          status: 'Ověřeno'
+        }
+      ];
+
+      var DEFAULT_SERVICE = [
+        { id: 'wax', name: 'Voskování řetězu', currentKm: 242, intervalKm: 300, lastDate: '2026-12-10' },
+        { id: 'tires', name: 'Pláště (silniční pár)', currentKm: 2890, intervalKm: 4000, lastDate: '2026-07-14' },
+        { id: 'pads', name: 'Brzdové destičky', currentKm: 1960, intervalKm: 3000, lastDate: '2026-09-02' }
+      ];
+
+      var DAY_NAMES = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
+
+      function todayIso() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function todayWeekIndex() {
+        var jsDay = new Date().getDay(); // 0=Ne..6=So
+        return jsDay === 0 ? 6 : jsDay - 1;
+      }
+
+      function buildInitialState() {
+        var now = new Date();
+        return {
+          plan: deepClone(DEFAULT_PLAN),
+          isLivePlan: false,
+          lastSyncAt: null,
+          ftpOverride: null,
+          ftpAcceptedFromProposal: false,
+          weightOverride: null,
+          workoutMode: 'rouvy',
+          selectedDayIdx: todayWeekIndex(),
+          week: deepClone(DEFAULT_WEEK),
+          checkin: {
+            date: todayIso(),
+            submitted: false,
+            safe01: false,
+            safe02: false,
+            safe03: false,
+            env01: false,
+            fatigue: 3,
+            soreness: 2,
+            sleepQuality: 8,
+            highRpe: false
+          },
+          race: {
+            name: 'Král Šumavy — Silniční maraton',
+            month: '2027-05',
+            distanceKm: 165,
+            elevationM: 2850,
+            mode: 'tempo'
+          },
+          service: deepClone(DEFAULT_SERVICE),
+          hypotheses: deepClone(DEFAULT_HYPOTHESES),
+          hypothesisUndoStack: [],
+          audit: [
+            {
+              timestamp: new Date(now.getTime() - 86400000).toISOString(),
+              event: 'Ranní vyhodnocení',
+              state: 'ZELENÁ',
+              signals: '1/5',
+              cards: ['HRV-01', 'HRV-02', 'REC-01', 'LOAD-01'],
+              note: 'Jediná noc mírně pod pásmem sama plán nemění; 7d průměr zůstal v 60denním normálu.'
+            },
+            {
+              timestamp: new Date(now.getTime() - 4 * 86400000).toISOString(),
+              event: 'Upozornění po jízdě',
+              state: 'ŽLUTÁ',
+              signals: '2/5',
+              cards: ['PHY-03', 'PHY-04', 'NUT-01'],
+              note: 'Dlouhá jízda (2 058 kJ): aerobní decoupling 5,6 %. Doporučeno posílit příjem sacharidů.'
+            }
+          ]
+        };
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return '—';
+        try {
+          return new Date(iso).toLocaleString('cs-CZ', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return '—';
+        }
+      }
+
+      function fmtNum(n, digits) {
+        if (n == null || isNaN(n)) return '—';
+        return Number(n).toLocaleString('cs-CZ', {
+          minimumFractionDigits: digits || 0,
+          maximumFractionDigits: digits || 0
+        });
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildInitialState();
+          var parsed = JSON.parse(raw);
+          var base = buildInitialState();
+          return Object.assign(base, parsed, {
+            plan: Object.assign(base.plan, parsed.plan || {}),
+            checkin: Object.assign(base.checkin, parsed.checkin || {}),
+            race: Object.assign(base.race, parsed.race || {})
+          });
+        } catch (e) {
+          return buildInitialState();
+        }
+      }
+
+      var state = loadState();
+      var ui = {
+        activeTab: 'overview',
+        overviewMetric: 'vo2max',
+        overviewRange: '6m',
+        sportFilter: 'all',
+        calYear: 2026,
+        calMonth: 11, // 0-indexed -> prosinec 2026
+        dragIndex: null,
+        deferredInstallPrompt: null,
+        lastSemaforKey: null
+      };
+
+      // Sync calendar initial month to latest activity if available
+      if (state.plan.activities && state.plan.activities.length) {
+        var latestDate = state.plan.activities[0].date;
+        if (latestDate && /^\d{4}-\d{2}/.test(latestDate)) {
+          ui.calYear = parseInt(latestDate.slice(0, 4), 10);
+          ui.calMonth = parseInt(latestDate.slice(5, 7), 10) - 1;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function addAudit(event, statusLabel, signalsText, cards, note) {
+        state.audit.unshift({
+          timestamp: new Date().toISOString(),
+          event: event,
+          state: statusLabel,
+          signals: signalsText,
+          cards: cards,
+          note: note
+        });
+        if (state.audit.length > 200) state.audit.length = 200;
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2600);
+      }
+
+      /* ======================== SAFE NORMALIZACE PLAN.JSON ======================== */
+      function mergePlanSafely(raw) {
+        var d = DEFAULT_PLAN;
+        if (!raw || typeof raw !== 'object') return deepClone(d);
+        return {
+          schemaVersion: raw.schemaVersion || d.schemaVersion,
+          source: raw.source || 'Garmin Connect Personal API (plan.json)',
+          generatedAt: raw.generatedAt || new Date().toISOString(),
+          athlete: {
+            name: (raw.athlete && raw.athlete.name) || d.athlete.name,
+            ftp: Number(raw.athlete && raw.athlete.ftp) > 0 ? Number(raw.athlete.ftp) : d.athlete.ftp,
+            weightKg: Number(raw.athlete && raw.athlete.weightKg) > 0 ? Number(raw.athlete.weightKg) : d.athlete.weightKg,
+            maxHr: Number(raw.athlete && raw.athlete.maxHr) > 0 ? Number(raw.athlete.maxHr) : d.athlete.maxHr,
+            device: (raw.athlete && raw.athlete.device) || d.athlete.device
+          },
+          biometrics: {
+            date: (raw.biometrics && raw.biometrics.date) || todayIso(),
+            hrvLastNightMs: numOrNull(raw.biometrics && raw.biometrics.hrvLastNightMs),
+            hrv7dAvgMs: numOrNull(raw.biometrics && raw.biometrics.hrv7dAvgMs),
+            hrv60dBandMin: numOrNull(raw.biometrics && raw.biometrics.hrv60dBandMin),
+            hrv60dBandMax: numOrNull(raw.biometrics && raw.biometrics.hrv60dBandMax),
+            hrvStatus: (raw.biometrics && raw.biometrics.hrvStatus) || d.biometrics.hrvStatus,
+            rhrTodayBpm: numOrNull(raw.biometrics && raw.biometrics.rhrTodayBpm),
+            rhr60dBaselineBpm: numOrNull(raw.biometrics && raw.biometrics.rhr60dBaselineBpm),
+            sleepHours: numOrNull(raw.biometrics && raw.biometrics.sleepHours),
+            sleepScore: numOrNull(raw.biometrics && raw.biometrics.sleepScore),
+            bodyBatteryMorning: numOrNull(raw.biometrics && raw.biometrics.bodyBatteryMorning),
+            stressAvg: numOrNull(raw.biometrics && raw.biometrics.stressAvg),
+            hrDriftPct: numOrNull(raw.biometrics && raw.biometrics.hrDriftPct),
+            dataComplete: raw.biometrics && raw.biometrics.dataComplete !== undefined ? Boolean(raw.biometrics.dataComplete) : true
+          },
+          vo2max: raw.vo2max && typeof raw.vo2max === 'object' ? Object.assign(deepClone(d.vo2max), raw.vo2max, {
+            history: Object.assign(deepClone(d.vo2max.history), raw.vo2max.history || {})
+          }) : deepClone(d.vo2max),
+          trainingStatus: raw.trainingStatus && typeof raw.trainingStatus === 'object' ? Object.assign(deepClone(d.trainingStatus), raw.trainingStatus, {
+            history: Object.assign(deepClone(d.trainingStatus.history), raw.trainingStatus.history || {})
+          }) : deepClone(d.trainingStatus),
+          hrvSeries: Array.isArray(raw.hrvSeries) && raw.hrvSeries.length ? raw.hrvSeries : deepClone(d.hrvSeries),
+          powerCurve: Array.isArray(raw.powerCurve) && raw.powerCurve.length ? raw.powerCurve : deepClone(d.powerCurve),
+          load: {
+            currentWeekTss: Number(raw.load && raw.load.currentWeekTss) || d.load.currentWeekTss,
+            previous4wAvgTss: Number(raw.load && raw.load.previous4wAvgTss) || d.load.previous4wAvgTss,
+            blockWeekIndex: Number(raw.load && raw.load.blockWeekIndex) || d.load.blockWeekIndex,
+            totalBikeKmSeason: Number(raw.load && raw.load.totalBikeKmSeason) || d.load.totalBikeKmSeason
+          },
+          activities: Array.isArray(raw.activities) ? raw.activities : deepClone(d.activities)
+        };
+      }
+
+      function numOrNull(v) {
+        if (v === null || v === undefined || v === '') return null;
+        var n = Number(v);
+        return isNaN(n) ? null : n;
+      }
+
+      function getCurrentFtp() {
+        return Number(state.ftpOverride) > 0 ? Number(state.ftpOverride) : Number(state.plan.athlete.ftp || 286);
+      }
+
+      function getCurrentWeight() {
+        return Number(state.weightOverride) > 0 ? Number(state.weightOverride) : Number(state.plan.athlete.weightKg || 72.5);
+      }
+
+      function computeZones(ftp) {
+        return [
+          { code: 'Z1', name: 'Aktivní regenerace', min: 0, max: Math.round(ftp * 0.55) },
+          { code: 'Z2', name: 'Vytrvalost', min: Math.round(ftp * 0.56), max: Math.round(ftp * 0.75) },
+          { code: 'Z3', name: 'Tempo', min: Math.round(ftp * 0.76), max: Math.round(ftp * 0.90) },
+          { code: 'Z4', name: 'Práh (FTP)', min: Math.round(ftp * 0.91), max: Math.round(ftp * 1.05) },
+          { code: 'Z5', name: 'VO2max', min: Math.round(ftp * 1.06), max: Math.round(ftp * 1.20) },
+          { code: 'Z6', name: 'Anaerobní', min: Math.round(ftp * 1.21), max: Math.round(ftp * 1.50) }
+        ];
+      }
+
+      /* ======================== DETERMINISTICKÝ SEMAFOR (L2 + L4) ======================== */
+      function evaluateSemafor() {
+        var b = state.plan.biometrics;
+        var c = state.checkin;
+        var cited = [];
+        var missingFields = [];
+
+        if (b.hrv7dAvgMs == null || b.hrv60dBandMin == null || b.hrv60dBandMax == null) missingFields.push('HRV 7d / 60d pásmo');
+        if (b.rhrTodayBpm == null || b.rhr60dBaselineBpm == null) missingFields.push('klidový tep');
+        if (b.sleepHours == null) missingFields.push('délka spánku');
+        if (!c.submitted) missingFields.push('potvrzený ranní dotazník');
+
+        // Priorita 1: Bezpečnostní brány SAFE-01..03
+        if (c.safe01) {
+          return {
+            level: 'stop',
+            label: 'STOP',
+            headline: 'Okamžitý zákaz tréninku',
+            reason: 'Aktivována bezpečnostní brána pro bolest na hrudi, mdlobu, nevysvětlenou dušnost nebo nepravidelný tep. Zdraví má absolutní přednost — kontaktujte lékaře nebo tísňovou linku 112.',
+            signalsCount: 'STOP',
+            adverse: ['SAFE-01: kardiologické varovné příznaky'],
+            missingFields: missingFields,
+            cards: ['SAFE-01'],
+            emergency: true
+          };
+        }
+        if (c.safe02) {
+          return {
+            level: 'stop',
+            label: 'STOP / ČERVENÁ',
+            headline: 'Klidový režim — nemoc nebo horečka',
+            reason: 'Horečka nebo celkové příznaky nemoci vylučují intenzivní i vytrvalostní zátěž. Doporučuje se odpočinek, hydratace a sledování stavu před návratem do tréninku.',
+            signalsCount: 'STOP',
+            adverse: ['SAFE-02: horečka nebo systémové příznaky nemoci'],
+            missingFields: missingFields,
+            cards: ['SAFE-02'],
+            emergency: false
+          };
+        }
+        if (c.safe03) {
+          return {
+            level: 'stop',
+            label: 'STOP',
+            headline: 'Zátěž pozastavena — odborné posouzení',
+            reason: 'Hlášeno podezření na REDs, otřes mozku nebo zranění. Trénink je do odborného vyšetření uzamčen.',
+            signalsCount: 'STOP',
+            adverse: ['SAFE-03: REDs, otřes mozku nebo zranění'],
+            missingFields: missingFields,
+            cards: ['SAFE-03'],
+            emergency: false
+          };
+        }
+
+        // Vyhodnocení 5 nepříznivých signálů vůči 60denní baseline
+        var adverse = [];
+
+        // 1. 7d HRV mimo 60d pásmo (pod i nad)
+        if (b.hrv7dAvgMs != null && b.hrv60dBandMin != null && b.hrv60dBandMax != null) {
+          if (b.hrv7dAvgMs < b.hrv60dBandMin) {
+            adverse.push('7d VST (' + b.hrv7dAvgMs + ' ms) pod 60d pásmem (' + b.hrv60dBandMin + '–' + b.hrv60dBandMax + ' ms)');
+            cited.push('HRV-01');
+          } else if (b.hrv7dAvgMs > b.hrv60dBandMax) {
+            adverse.push('7d VST (' + b.hrv7dAvgMs + ' ms) nad 60d pásmem (' + b.hrv60dBandMin + '–' + b.hrv60dBandMax + ' ms)');
+            cited.push('HRV-01', 'HRV-03');
+          }
+          // Poznámka o jedné noci (HRV-02)
+          if (b.hrvLastNightMs != null && (b.hrvLastNightMs < b.hrv60dBandMin || b.hrvLastNightMs > b.hrv60dBandMax)) {
+            cited.push('HRV-02');
+          }
+        }
+
+        // 2. Zvýšený klidový tep (+4 bpm a více nad baseline)
+        if (b.rhrTodayBpm != null && b.rhr60dBaselineBpm != null) {
+          var rhrDelta = b.rhrTodayBpm - b.rhr60dBaselineBpm;
+          if (rhrDelta >= 4) {
+            adverse.push('Klidový tep zvýšen o +' + rhrDelta + ' bpm oproti 60d baseline');
+            cited.push('REC-01');
+          }
+        }
+
+        // 3. Spánek pod 7 hodin
+        if (b.sleepHours != null && b.sleepHours < 7.0) {
+          adverse.push('Spánek pod 7 h (' + fmtNum(b.sleepHours, 1) + ' h)');
+          cited.push('REC-01');
+        }
+
+        // 4. Špatný subjektivní pocit
+        if (c.fatigue >= 7 || c.soreness >= 7 || c.sleepQuality <= 4) {
+          var parts = [];
+          if (c.fatigue >= 7) parts.push('únava ' + c.fatigue + '/10');
+          if (c.soreness >= 7) parts.push('bolest ' + c.soreness + '/10');
+          if (c.sleepQuality <= 4) parts.push('kvalita spánku ' + c.sleepQuality + '/10');
+          adverse.push('Zhoršený subjektivní stav (' + parts.join(', ') + ')');
+          cited.push('REC-01');
+        }
+
+        // 5. Neobvykle vysoké RPE nebo tep při známém výkonu (s respektem k ENV-01)
+        var driftTriggered = !c.env01 && b.hrDriftPct != null && b.hrDriftPct > 5.0;
+        if (c.highRpe || driftTriggered) {
+          adverse.push(c.highRpe
+            ? 'Neobvykle vysoké RPE / tep při známém výkonu'
+            : 'Zvýšený aerobní drift (' + fmtNum(b.hrDriftPct, 1) + ' % > 5 %)');
+          cited.push(driftTriggered ? 'PHY-03' : 'REC-01');
+        }
+
+        if (c.env01) cited.push('ENV-01');
+        if (cited.indexOf('HRV-01') === -1) cited.push('HRV-01');
+        if (cited.indexOf('REC-01') === -1) cited.push('REC-01');
+        cited.push('LOAD-01', 'NUT-01');
+
+        // Deduplicate
+        var uniqueCards = [];
+        cited.forEach(function (id) { if (uniqueCards.indexOf(id) === -1) uniqueCards.push(id); });
+
+        var count = adverse.length;
+        var hasMissingData = missingFields.length > 0;
+        var singleNightNote = (b.hrvLastNightMs != null && b.hrv60dBandMin != null && b.hrvLastNightMs < b.hrv60dBandMin && b.hrv7dAvgMs >= b.hrv60dBandMin)
+          ? ' Poslední noc byla nižší, ale jediná odchylná noc sama plán nemění [HRV-02].'
+          : '';
+        var envNote = c.env01 ? ' Kvůli horku / nadmořské výšce se tep a výkon dnes neporovnávají s běžnou baseline [ENV-01].' : '';
+
+        if (count >= 3) {
+          return {
+            level: 'red',
+            label: 'ČERVENÁ',
+            headline: 'Volno nebo lehká regenerace v Z1',
+            reason: 'Zjištěny ' + count + ' nepříznivé signály proti osobnímu normálu: ' + adverse.join('; ') + '. Trénink se mění na volno nebo maximálně 35 min lehké jízdy v Z1.' + envNote,
+            signalsCount: count + '/5',
+            adverse: adverse,
+            missingFields: missingFields,
+            cards: uniqueCards,
+            emergency: false
+          };
+        }
+
+        if (count === 2) {
+          return {
+            level: 'yellow',
+            label: 'ŽLUTÁ',
+            headline: 'Zachovat délku, odstranit intenzitu',
+            reason: 'Zjištěny 2 nepříznivé signály: ' + adverse.join('; ') + '. Plánovaná délka dnešního tréninku zůstává zachována, ale veškerá intenzita se převádí do Z1/Z2.' + envNote,
+            signalsCount: count + '/5',
+            adverse: adverse,
+            missingFields: missingFields,
+            cards: uniqueCards,
+            emergency: false
+          };
+        }
+
+        // Anti-sycophancy + chybějící data
+        if (hasMissingData) {
+          return {
+            level: 'yellow',
+            label: 'OPATRNÁ ZELENÁ / ŽLUTÁ',
+            headline: 'Chybí část vstupních dat — postupujte opatrně',
+            reason: 'Zjištěno ' + count + '/5 nepříznivých signálů, ale chybějící data se nikdy neberou jako dobrá data (' + missingFields.join(', ') + '). Do potvrzení ranního dotazníku držte maximálně plánovanou Z2/řízené tempo a nepřidávejte zátěž.' + singleNightNote + envNote,
+            signalsCount: count + '/5',
+            adverse: adverse,
+            missingFields: missingFields,
+            cards: uniqueCards,
+            emergency: false,
+            cautionMissing: true
+          };
+        }
+
+        return {
+          level: 'green',
+          label: 'ZELENÁ',
+          headline: 'Plán beze změny',
+          reason: (count === 0 ? 'Všechny sledované signály jsou v osobním normálu proti 60denní baseline.' : 'Zjištěn pouze 1 nepříznivý signál (' + adverse[0] + '), což samo o sobě nevyžaduje úpravu.') + singleNightNote + envNote + ' Zelený semafor nikdy sám nepřidává zátěž nad plán.',
+          signalsCount: count + '/5',
+          adverse: adverse,
+          missingFields: [],
+          cards: uniqueCards,
+          emergency: false
+        };
+      }
+
+      /* ======================== ADAPTACE TRÉNINKU & .ZWO ======================== */
+      function getAdaptedWorkout(rawWorkout, semafor) {
+        var isToday = ui.selectedDayIdx === todayWeekIndex();
+        var w = deepClone(rawWorkout);
+        w.adaptationNote = null;
+
+        if (!isToday) return w;
+
+        if (semafor.level === 'stop') {
+          w.title = 'Trénink pozastaven — klid';
+          w.intensity = 'STOP';
+          w.durationMin = 0;
+          w.tss = 0;
+          w.blocks = [];
+          w.adaptationNote = 'Bezpečnostní brána (' + semafor.cards[0] + ') uzamkla dnešní trénink.';
+          return w;
+        }
+
+        if (semafor.level === 'red') {
+          w.title = rawWorkout.durationMin > 0 ? 'Regenerační jízda Z1 (upraveno)' : rawWorkout.title;
+          w.intensity = 'Z1 regenerace';
+          w.durationMin = rawWorkout.durationMin > 0 ? 35 : 0;
+          w.tss = rawWorkout.durationMin > 0 ? 18 : 0;
+          w.blocks = rawWorkout.durationMin > 0 ? [
+            { type: 'warmup', label: 'Rozjetí', min: 10, pLow: 0.45, pHigh: 0.50, zone: 'Z1', cadence: '85–90 rpm' },
+            { type: 'steady', label: 'Lehké vytočení', min: 20, pLow: 0.50, pHigh: 0.54, zone: 'Z1', cadence: '88–95 rpm' },
+            { type: 'cooldown', label: 'Uklidnění', min: 5, pLow: 0.48, pHigh: 0.42, zone: 'Z1', cadence: '80 rpm' }
+          ] : [];
+          w.adaptationNote = 'Červený semafor (≥ 3 signály): nahrazeno volnem nebo lehkou jízdou Z1.';
+          return w;
+        }
+
+        if (semafor.level === 'yellow' && rawWorkout.durationMin > 0 && (rawWorkout.intensity === 'Intenzita' || semafor.cautionMissing)) {
+          var dur = rawWorkout.durationMin;
+          var wUp = Math.min(12, Math.max(8, Math.round(dur * 0.16)));
+          var cDn = Math.min(12, Math.max(8, Math.round(dur * 0.15)));
+          var main = Math.max(10, dur - wUp - cDn);
+          w.title = rawWorkout.title + ' → převedeno na Z1/Z2';
+          w.intensity = 'Z1/Z2 (bez intenzity)';
+          w.tss = Math.round(dur * 0.72);
+          w.blocks = [
+            { type: 'warmup', label: 'Rozjetí', min: wUp, pLow: 0.48, pHigh: 0.62, zone: 'Z1–Z2', cadence: '85 rpm' },
+            { type: 'steady', label: 'Souvislý aerobní základ', min: main, pLow: 0.64, pHigh: 0.70, zone: 'Z2', cadence: '86–92 rpm' },
+            { type: 'cooldown', label: 'Vyjetí', min: cDn, pLow: 0.58, pHigh: 0.45, zone: 'Z1', cadence: '80 rpm' }
+          ];
+          w.adaptationNote = semafor.cautionMissing
+            ? 'Opatrný režim kvůli chybějícím datům: intenzita je do potvrzení check-inu utlumena.'
+            : 'Žlutý semafor (2 signály): délka zachována, veškerá intenzita odstraněna a převedena na Z1/Z2.';
+          return w;
+        }
+
+        return w;
+      }
+
+      function computeNutrition(workout, weightKg) {
+        if (!workout.durationMin || workout.durationMin <= 0) {
+          return {
+            pre: 'Lehké jídlo dle pocitu hladu',
+            duringGph: 0,
+            duringTotal: 0,
+            post: 'Bílkoviny ' + Math.round(weightKg * 0.35) + ' g',
+            hydrationMlH: 0,
+            note: 'Bez tréninkové zátěže není třeba speciální sacharidové doplňování.'
+          };
+        }
+        var isLong = workout.durationMin >= 120;
+        var isIntense = /Intenzita|VO2|Sweet|Z5|Z4/.test(workout.intensity + ' ' + workout.title);
+        var duringGph = workout.durationMin < 50 ? 0 : (isLong && isIntense ? 80 : isLong ? 65 : isIntense ? 55 : 40);
+        if (isLong && !isIntense) duringGph = 60;
+        var hours = workout.durationMin / 60;
+        var duringTotal = Math.round(duringGph * hours);
+        var preG = Math.round(weightKg * (isIntense || isLong ? 1.2 : 0.7));
+        var postCarbG = Math.round(weightKg * (isLong ? 1.1 : 0.8));
+        var postProtG = Math.round(weightKg * 0.35);
+        var hydr = state.checkin.env01 ? 800 : (isIntense ? 650 : 550);
+        return {
+          pre: preG + ' g sacharidů (2 h předem)',
+          duringGph: duringGph,
+          duringTotal: duringTotal,
+          post: postCarbG + ' g sach. + ' + postProtG + ' g bílkovin',
+          hydrationMlH: hydr,
+          note: isLong ? 'U dlouhých výkonů lze po nácviku jít až na 90 g/h [NUT-01].' : 'Standardní rozsah 30–60 g/h dle intenzity [NUT-01].'
+        };
+      }
+
+      function generateZwoXml(workout, ftp) {
+        var safeName = String(workout.title || 'Tempo Workout').replace(/[<>&"]/g, '');
+        var safeDesc = String((workout.description || '') + ' | FTP: ' + ftp + ' W | Export: Tempo Athlete OS').replace(/[<>&"]/g, '');
+        var lines = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<workout_file>',
+          '  <author>Tempo — Athlete OS</author>',
+          '  <name>' + safeName + '</name>',
+          '  <description>' + safeDesc + '</description>',
+          '  <sportType>' + (workout.sport === 'Běh' ? 'run' : 'bike') + '</sportType>',
+          '  <tags><tag name="Tempo"/><tag name="GarminAPI"/></tags>',
+          '  <workout>'
+        ];
+        (workout.blocks || []).forEach(function (blk) {
+          var durSec = Math.max(60, Math.round(blk.min * 60));
+          if (blk.type === 'warmup') {
+            lines.push('    <Warmup Duration="' + durSec + '" PowerLow="' + blk.pLow.toFixed(2) + '" PowerHigh="' + blk.pHigh.toFixed(2) + '"/>');
+          } else if (blk.type === 'cooldown') {
+            lines.push('    <Cooldown Duration="' + durSec + '" PowerLow="' + blk.pLow.toFixed(2) + '" PowerHigh="' + blk.pHigh.toFixed(2) + '"/>');
+          } else if (blk.type === 'intervals') {
+            lines.push('    <IntervalsT Repeat="' + (blk.repeats || 4) + '" OnDuration="' + Math.round((blk.onMin || 4) * 60) + '" OffDuration="' + Math.round((blk.offMin || 4) * 60) + '" OnPower="' + (blk.pOn || 1.1).toFixed(2) + '" OffPower="' + (blk.pOff || 0.52).toFixed(2) + '"/>');
+          } else {
+            var avgP = ((blk.pLow + blk.pHigh) / 2).toFixed(2);
+            lines.push('    <SteadyState Duration="' + durSec + '" Power="' + avgP + '"/>');
+          }
+        });
+        lines.push('  </workout>');
+        lines.push('</workout_file>');
+        return lines.join('\n');
+      }
+
+      function downloadFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      /* ======================== RENDEROVÁNÍ ======================== */
+      function renderAll() {
+        var semafor = evaluateSemafor();
+        var todayKey = semafor.label + ':' + semafor.signalsCount;
+        if (ui.lastSemaforKey && ui.lastSemaforKey !== todayKey) {
+          addAudit('Automatický přepočet', semafor.label, semafor.signalsCount, semafor.cards.slice(0, 4), semafor.headline);
+          saveState();
+        }
+        ui.lastSemaforKey = todayKey;
+
+        renderContextStrip();
+        renderSemafor(semafor);
+        renderKpis(semafor);
+        syncCheckinControls();
+        renderWorkoutCard(semafor);
+        renderWeekGrid();
+        renderFtpChart();
+        renderCalendar();
+        renderAuditTable();
+        renderHrvChart();
+        renderPowerCurve();
+        renderHypotheses();
+        renderKnowledgeDirectory();
+        renderRaceSection();
+        renderServiceList();
+        bindCiteButtons();
+      }
+
+      function renderContextStrip() {
+        var dateLabel = new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('ctx-date').textContent = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
+        var srcLabel = state.syncOrigin === 'garmin_api'
+          ? 'Zdroj: Garmin Connect Personal API (živý serverový proxy)'
+          : state.isLivePlan
+            ? 'Zdroj: ./plan.json (živý pull)'
+            : 'Zdroj: výchozí data';
+        document.getElementById('ctx-source').textContent = srcLabel;
+        document.getElementById('ctx-sync').textContent = 'Synchronizace: ' + (state.lastSyncAt ? fmtTime(state.lastSyncAt) : 'zatím lokální');
+        renderGarminStatusBox();
+      }
+
+      function renderGarminStatusBox() {
+        var box = document.getElementById('garmin-api-status-box');
+        if (!box) return;
+        var st = ui.garminApiStatus;
+        if (!st || !st.reachable) {
+          box.textContent = 'Statický režim bez backendu: používá se ./plan.json nebo ručně nahraný soubor. Pro přímé načtení přes API spusťte aplikaci přes server.ts a nastavte GARMIN_PERSONAL_API_KEY.';
+        } else if (st.configured) {
+          var tok = st.tokenCached ? ' · 24h token aktivní' : ' · token se vymění při synchronizaci';
+          var sec = (st.lastSyncSources && st.lastSyncSources.length) ? ' · naposledy: ' + st.lastSyncSources.join(', ') : '';
+          box.innerHTML = '<span><strong style="color:var(--green);">Připojeno přes serverový proxy</strong> · <span class="mono">GARMIN_PERSONAL_API_KEY</span> je nastaven' + escapeHtml(tok + sec) + '.</span>';
+        } else {
+          box.innerHTML = '<span><strong style="color:var(--yellow);">Čeká na nastavení klíče:</strong> přidejte tajnou proměnnou <span class="mono">GARMIN_PERSONAL_API_KEY</span> v nastavení prostředí (<strong>Secrets</strong> / <span class="mono">.env</span>) a klikněte na Synchronizovat.</span>';
+        }
+      }
+
+      function renderSemafor(s) {
+        var el = document.getElementById('semafor-card');
+        el.className = 'semafor semafor-' + s.level;
+
+        var cardsHtml = s.cards.map(function (id) {
+          return '<button type="button" class="cite-btn" data-card="' + escapeHtml(id) + '">[' + escapeHtml(id) + ']</button>';
+        }).join('');
+
+        var extraHtml = '';
+        if (s.emergency) {
+          extraHtml = '<div class="notice-inline"><span>V případě akutních potíží neprodleně přivolejte pomoc.</span><a class="emergency-link" href="tel:112">Volat 112</a></div>';
+        } else if (s.cautionMissing) {
+          extraHtml = '<div class="notice-inline"><span>Chybějící vstupy: ' + escapeHtml(s.missingFields.join(', ')) + ' — potvrďte ranní dotazník níže.</span><button class="btn btn-secondary btn-sm" type="button" id="jump-checkin-btn">Doplnit dotazník</button></div>';
+        }
+
+        el.innerHTML =
+          '<div class="semafor-top">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div class="semafor-state-label"><span>Denní semafor · ' + escapeHtml(s.label) + '</span></div>' +
+              '<h1 class="semafor-headline">' + escapeHtml(s.headline) + '</h1>' +
+              '<p class="semafor-reason">' + escapeHtml(s.reason) + '</p>' +
+            '</div>' +
+            '<div class="semafor-signals">' +
+              '<span class="semafor-state-label" style="margin:0;">Nepříznivé signály</span>' +
+              '<div class="signal-count">' + escapeHtml(s.signalsCount) + '</div>' +
+            '</div>' +
+          '</div>' +
+          extraHtml +
+          '<div class="semafor-footer">' +
+            '<div class="cite-row">' + cardsHtml + '</div>' +
+            '<div class="semafor-priority">Priority: Bezpečnost → Zdraví → Regenerace → Cíl sezóny → Optimalizace</div>' +
+          '</div>';
+
+        var jumpBtn = document.getElementById('jump-checkin-btn');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', function () {
+            document.getElementById('rng-fatigue').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
+      }
+
+      function buildVo2GaugeSvg(val, size) {
+        var s = size || 62;
+        return '<svg width="' + s + '" height="' + Math.round(s * 0.72) + '" viewBox="0 0 80 58" aria-hidden="true" style="flex-shrink:0;">' +
+          '<path d="M12 52 A32 32 0 0 1 20 20" fill="none" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round"/>' +
+          '<path d="M23 17 A32 32 0 0 1 35 12" fill="none" stroke="#F97316" stroke-width="5.5" stroke-linecap="round"/>' +
+          '<path d="M39 12 A32 32 0 0 1 52 15" fill="none" stroke="#22C55E" stroke-width="5.5" stroke-linecap="round"/>' +
+          '<path d="M55 18 A32 32 0 0 1 65 29" fill="none" stroke="#3B82F6" stroke-width="5.5" stroke-linecap="round"/>' +
+          '<path d="M67 33 A32 32 0 0 1 68 52" fill="none" stroke="#8B5CF6" stroke-width="5.5" stroke-linecap="round"/>' +
+          '<circle cx="70" cy="40" r="4.5" fill="#7C3AED" stroke="var(--surface)" stroke-width="1.8"/>' +
+          '<text x="40" y="45" text-anchor="middle" fill="var(--ink)" font-family="var(--font-mono)" font-size="16" font-weight="600">' + escapeHtml(val) + '</text>' +
+        '</svg>';
+      }
+
+      function focusOverviewMetric(metric, scroll) {
+        ui.overviewMetric = metric;
+        if (metric === 'recovery') ui.overviewRange = '4w';
+        renderKpis();
+        renderFtpChart();
+        bindCiteButtons();
+        if (scroll) {
+          var cardEl = document.getElementById('metric-history-card');
+          var rect = cardEl.getBoundingClientRect();
+          if (rect.top < 64 || rect.bottom > window.innerHeight) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      }
+
+      function renderKpis() {
+        var vo2 = state.plan.vo2max || DEFAULT_PLAN.vo2max;
+        var ts = state.plan.trainingStatus || DEFAULT_PLAN.trainingStatus;
+        var b = state.plan.biometrics;
+
+        // 1. VO2 Max
+        var vo2El = document.getElementById('kpi-vo2max');
+        vo2El.classList.toggle('kpi-active', ui.overviewMetric === 'vo2max');
+        vo2El.innerHTML =
+          '<div>' +
+            '<div class="kpi-head-row"><span class="kpi-label">VO₂ Max (Garmin)</span><span class="kpi-link-hint">Historie →</span></div>' +
+            '<div class="kpi-vo2-wrap" style="margin-top:4px;">' +
+              '<div>' +
+                '<div class="kpi-value">' + fmtNum(vo2.current) + ' <small>ml/kg/min</small></div>' +
+                '<div style="font-size:0.84rem;font-weight:700;color:#7C3AED;margin-top:3px;">' + escapeHtml(vo2.rating) + '</div>' +
+              '</div>' +
+              buildVo2GaugeSvg(vo2.current, 68) +
+            '</div>' +
+          '</div>' +
+          '<div class="kpi-detail">' +
+            'Top 5 % · ' + escapeHtml(vo2.ageGroup) + '<br/>' +
+            'Faktor ve stavu tréninku: <span class="mono">' + fmtNum(vo2.trainingStatusFactor) + '</span>' +
+          '</div>';
+
+        // 3. Stav tréninku
+        var tsEl = document.getElementById('kpi-status');
+        tsEl.classList.toggle('kpi-active', ui.overviewMetric === 'status');
+        var tsCls = /Produktivn/i.test(ts.status) ? 'kpi-ok' : (/Přetrén|Únav|Nevyvá/i.test(ts.status) ? 'kpi-bad' : 'kpi-warn');
+        tsEl.innerHTML =
+          '<div>' +
+            '<div class="kpi-head-row"><span class="kpi-label">Stav tréninku</span><span class="kpi-link-hint">Historie →</span></div>' +
+            '<div class="kpi-value" style="font-size:1.38rem;margin-top:4px;"><span class="' + tsCls + '">' + escapeHtml(ts.status) + '</span></div>' +
+            '<div style="font-size:0.83rem;color:var(--ink-2);margin-top:3px;">' + escapeHtml(ts.loadFocus) + '</div>' +
+          '</div>' +
+          '<div class="kpi-detail">' +
+            'Akutní zátěž: <span class="mono"><strong>' + fmtNum(ts.acuteLoad) + '</strong></span> (' + escapeHtml(ts.acuteLoadRating) + ')<br/>' +
+            escapeHtml(ts.device) + ' · orientační kontext' +
+          '</div>';
+
+        // 4. Regenerace (Stav VST + Spánek + Klidový tep + BB)
+        var recEl = document.getElementById('kpi-recovery');
+        recEl.classList.toggle('kpi-active', ui.overviewMetric === 'recovery');
+        var hrvStatusLabel = b.hrvStatus || 'Vyvážený';
+        var hrvCls = 'kpi-ok';
+        if (b.hrv7dAvgMs != null && b.hrv60dBandMin != null && b.hrv60dBandMax != null) {
+          if (b.hrv7dAvgMs < b.hrv60dBandMin) { hrvStatusLabel = 'Nevyvážený (pod pásmem)'; hrvCls = 'kpi-bad'; }
+          else if (b.hrv7dAvgMs > b.hrv60dBandMax) { hrvStatusLabel = 'Nad pásmem'; hrvCls = 'kpi-warn'; }
+          else { hrvStatusLabel = 'Vyvážený'; hrvCls = 'kpi-ok'; }
+        }
+        var rhrDelta = (b.rhrTodayBpm != null && b.rhr60dBaselineBpm != null) ? (b.rhrTodayBpm - b.rhr60dBaselineBpm) : null;
+        recEl.innerHTML =
+          '<div>' +
+            '<div class="kpi-head-row"><span class="kpi-label">Regenerace · Stav VST</span><span class="kpi-link-hint">Historie →</span></div>' +
+            '<div class="kpi-value">' + (b.hrvLastNightMs != null ? fmtNum(b.hrvLastNightMs) : '—') + ' <small>ms · ' + (b.sleepHours != null ? fmtNum(b.sleepHours, 1) + ' h' : '—') + '</small></div>' +
+            '<div style="font-size:0.83rem;margin-top:3px;"><span class="' + hrvCls + '">' + escapeHtml(hrvStatusLabel) + '</span> · 7d průměr <span class="mono">' + (b.hrv7dAvgMs || '—') + ' ms</span></div>' +
+          '</div>' +
+          '<div class="kpi-detail">' +
+            'Pásmo: <span class="mono">' + (b.hrv60dBandMin || '—') + '–' + (b.hrv60dBandMax || '—') + ' ms</span> · RHR <span class="mono">' + (b.rhrTodayBpm || '—') + '</span> (' + (rhrDelta != null ? (rhrDelta >= 0 ? '+' : '') + rhrDelta : '—') + ')<br/>' +
+            'Doplňkově BB <span class="mono">' + (b.bodyBatteryMorning != null ? b.bodyBatteryMorning : '—') + '</span> · stres <span class="mono">' + (b.stressAvg != null ? b.stressAvg : '—') + '</span>' +
+          '</div>';
+
+        // Bind card click / keyboard handlers once
+        document.querySelectorAll('[data-metric-card]').forEach(function (card) {
+          if (card._boundMetric) return;
+          card._boundMetric = true;
+          card.addEventListener('click', function (e) {
+            if (e.target.closest('button')) return;
+            focusOverviewMetric(card.getAttribute('data-metric-card'), true);
+          });
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              focusOverviewMetric(card.getAttribute('data-metric-card'), true);
+            }
+          });
+        });
+      }
+
+      function syncCheckinControls() {
+        var c = state.checkin;
+        document.getElementById('chk-safe01').checked = !!c.safe01;
+        document.getElementById('chk-safe02').checked = !!c.safe02;
+        document.getElementById('chk-safe03').checked = !!c.safe03;
+        document.getElementById('chk-env01').checked = !!c.env01;
+        document.getElementById('chk-high-rpe').checked = !!c.highRpe;
+
+        document.getElementById('gate-safe01-wrap').classList.toggle('checked', !!c.safe01);
+        document.getElementById('gate-safe02-wrap').classList.toggle('checked', !!c.safe02);
+        document.getElementById('gate-safe03-wrap').classList.toggle('checked', !!c.safe03);
+        document.getElementById('gate-env01-wrap').classList.toggle('checked-env', !!c.env01);
+        document.getElementById('gate-rpe-wrap').classList.toggle('checked', !!c.highRpe);
+
+        document.getElementById('rng-fatigue').value = c.fatigue;
+        document.getElementById('rng-soreness').value = c.soreness;
+        document.getElementById('rng-sleepq').value = c.sleepQuality;
+        document.getElementById('val-fatigue').textContent = c.fatigue + ' / 10';
+        document.getElementById('val-soreness').textContent = c.soreness + ' / 10';
+        document.getElementById('val-sleepq').textContent = c.sleepQuality + ' / 10';
+
+        document.getElementById('checkin-saved-hint').textContent = c.submitted && c.date === todayIso()
+          ? 'Potvrzeno pro dnešek (' + fmtTime(c.submittedAt) + ')'
+          : 'Check-in ještě dnes nebyl potvrzen';
+      }
+
+      function renderWorkoutCard(semafor) {
+        var ftp = getCurrentFtp();
+        var weight = getCurrentWeight();
+        var raw = state.week[ui.selectedDayIdx] || state.week[0];
+        var w = getAdaptedWorkout(raw, semafor);
+        var fuel = computeNutrition(w, weight);
+        var isToday = ui.selectedDayIdx === todayWeekIndex();
+        var mode = state.workoutMode;
+
+        // Profile SVG
+        var profileHtml = '';
+        if (w.blocks && w.blocks.length) {
+          var totalMin = w.blocks.reduce(function (acc, bl) { return acc + (bl.min || 0); }, 0) || 1;
+          var x = 0;
+          var bars = '';
+          w.blocks.forEach(function (bl) {
+            var bw = (bl.min / totalMin) * 600;
+            var p = bl.type === 'intervals' ? (bl.pOn || 1.1) : ((bl.pLow + bl.pHigh) / 2);
+            var h = Math.min(92, Math.max(18, Math.round(p * 74)));
+            var y = 100 - h;
+            var fill = p >= 1.05 ? 'var(--red)' : p >= 0.85 ? 'var(--yellow)' : p >= 0.65 ? 'var(--accent)' : 'var(--border-strong)';
+            if (bl.type === 'intervals') {
+              var reps = bl.repeats || 4;
+              var segW = bw / (reps * 2);
+              for (var r = 0; r < reps; r++) {
+                var rx = x + r * segW * 2;
+                bars += '<rect x="' + rx.toFixed(1) + '" y="' + y + '" width="' + Math.max(2, segW - 1.5).toFixed(1) + '" height="' + h + '" rx="2" fill="var(--red)"/>';
+                bars += '<rect x="' + (rx + segW).toFixed(1) + '" y="68" width="' + Math.max(2, segW - 1.5).toFixed(1) + '" height="32" rx="2" fill="var(--border-strong)"/>';
+              }
+            } else {
+              bars += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + Math.max(2, bw - 2).toFixed(1) + '" height="' + h + '" rx="3" fill="' + fill + '"/>';
+            }
+            x += bw;
+          });
+          profileHtml =
+            '<svg class="workout-profile" viewBox="0 0 600 100" preserveAspectRatio="none" aria-label="Profil intenzity tréninku">' +
+              '<line x1="0" y1="26" x2="600" y2="26" stroke="var(--border)" stroke-dasharray="4 4" stroke-width="1"/>' +
+              bars +
+            '</svg>';
+        } else {
+          profileHtml = '<div class="empty-state" style="margin-bottom:14px;">Žádný intervalový profil — den určený pro regeneraci nebo pozastavený bezpečnostní bránou.</div>';
+        }
+
+        // Interval rows
+        var rowsHtml = (w.blocks || []).map(function (bl) {
+          var wLow = Math.round(bl.pLow * ftp);
+          var wHigh = Math.round(bl.pHigh * ftp);
+          var rangeText = wLow === wHigh ? wLow + ' W' : (mode === 'outdoor' ? Math.round(wLow * 0.96) + '–' + Math.round(wHigh * 1.03) + ' W' : wLow + '–' + wHigh + ' W');
+          if (bl.type === 'intervals') {
+            rangeText = Math.round(bl.pOn * ftp) + ' W / ' + Math.round(bl.pOff * ftp) + ' W';
+          }
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(bl.label) + '</strong></td>' +
+            '<td class="right mono">' + bl.min + ' min</td>' +
+            '<td class="right mono">' + escapeHtml(bl.zone) + '</td>' +
+            '<td class="right mono">' + rangeText + '</td>' +
+            '<td class="right">' + escapeHtml(mode === 'rouvy' ? 'ERG · ' + bl.cadence : 'Silnice · ' + bl.cadence) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        var canExportZwo = w.blocks && w.blocks.length > 0 && w.sport === 'Kolo';
+
+        document.getElementById('workout-card').innerHTML =
+          '<div class="card-header">' +
+            '<div>' +
+              '<p class="card-sub" style="margin:0 0 3px;">' + (isToday ? 'Dnešní trénink' : 'Vybraný den: ' + DAY_NAMES[ui.selectedDayIdx]) + ' · ' + escapeHtml(w.sport) + ' · ' + escapeHtml(w.intensity) + '</p>' +
+              '<h2 class="card-title" style="font-size:1.2rem;">' + escapeHtml(w.title) + '</h2>' +
+            '</div>' +
+            '<div class="segmented" role="group" aria-label="Režim tréninku">' +
+              '<button type="button" class="seg-btn ' + (mode === 'rouvy' ? 'active' : '') + '" id="mode-rouvy">Rouvy</button>' +
+              '<button type="button" class="seg-btn ' + (mode === 'outdoor' ? 'active' : '') + '" id="mode-outdoor">Outdoor</button>' +
+            '</div>' +
+          '</div>' +
+          (w.adaptationNote ? '<div class="notice-inline" style="margin:0 0 14px;"><span>' + escapeHtml(w.adaptationNote) + '</span></div>' : '') +
+          '<p style="font-size:0.86rem;color:var(--ink-2);margin-bottom:12px;">' +
+            escapeHtml(w.description || '') +
+            (mode === 'outdoor' && w.durationMin > 0 ? ' Outdoor režim rozšiřuje cílový pás o ±3–4 % kvůli profilu trati a větru.' : '') +
+          '</p>' +
+          profileHtml +
+          (w.blocks && w.blocks.length
+            ? '<div class="table-wrap"><table><thead><tr><th>Blok</th><th class="right">Čas</th><th class="right">Zóna</th><th class="right">Výkon</th><th class="right">Poznámka</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
+            : '') +
+          '<div class="fuel-grid">' +
+            '<div class="fuel-item"><strong>Před jízdou</strong><span class="mono">' + escapeHtml(fuel.pre.split(' (')[0]) + '</span><small>2 h předem</small></div>' +
+            '<div class="fuel-item"><strong>Během (NUT-01)</strong><span class="mono">' + (fuel.duringGph ? fuel.duringGph + ' g/h' : '—') + '</span><small>' + (fuel.duringTotal ? 'celkem ~' + fuel.duringTotal + ' g' : 'voda dle potřeby') + '</small></div>' +
+            '<div class="fuel-item"><strong>Po tréninku</strong><span class="mono">' + escapeHtml(fuel.post) + '</span><small>do 45 min</small></div>' +
+            '<div class="fuel-item"><strong>Hydratace</strong><span class="mono">' + (fuel.hydrationMlH ? fuel.hydrationMlH + ' ml/h' : 'dle žízně') + '</span><small>' + (state.checkin.env01 ? 'navýšeno (ENV-01)' : 'standard') + '</small></div>' +
+          '</div>' +
+          '<div style="margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">' +
+            '<span class="card-sub">' + (w.durationMin ? 'Délka ' + w.durationMin + ' min · odhad ' + w.tss + ' TSS · ' : '') + '<button type="button" class="link-btn" data-card="NUT-01">[NUT-01]</button></span>' +
+            '<button type="button" class="btn btn-primary" id="download-zwo-btn" ' + (canExportZwo ? '' : 'disabled') + '>Stáhnout .zwo</button>' +
+          '</div>';
+
+        document.getElementById('mode-rouvy').addEventListener('click', function () {
+          state.workoutMode = 'rouvy'; saveState(); renderWorkoutCard(evaluateSemafor()); bindCiteButtons();
+        });
+        document.getElementById('mode-outdoor').addEventListener('click', function () {
+          state.workoutMode = 'outdoor'; saveState(); renderWorkoutCard(evaluateSemafor()); bindCiteButtons();
+        });
+        var zwoBtn = document.getElementById('download-zwo-btn');
+        if (zwoBtn && canExportZwo) {
+          zwoBtn.addEventListener('click', function () {
+            var xml = generateZwoXml(w, ftp);
+            var slug = (w.title || 'tempo').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tempo-trenink';
+            downloadFile(slug + '.zwo', xml, 'application/xml;charset=utf-8');
+            showToast('Soubor ' + slug + '.zwo připraven pro Rouvy / Zwift / Garmin');
+          });
+        }
+      }
+
+      function renderWeekGrid() {
+        var grid = document.getElementById('week-grid');
+        var tIdx = todayWeekIndex();
+        var totalMin = 0, totalTss = 0;
+
+        grid.innerHTML = state.week.map(function (d, i) {
+          totalMin += d.durationMin || 0;
+          totalTss += d.tss || 0;
+          var cls = 'day-col' + (i === tIdx ? ' today' : '') + (i === ui.selectedDayIdx ? ' selected' : '');
+          return '<div class="' + cls + '" draggable="true" data-day-idx="' + i + '">' +
+            '<div class="day-head">' +
+              '<span>' + DAY_NAMES[i] + (i === tIdx ? ' · Dnes' : '') + '</span>' +
+              '<span>' + (d.durationMin ? d.durationMin + ' m' : 'Volno') + '</span>' +
+            '</div>' +
+            '<div class="day-body" data-select-day="' + i + '">' +
+              '<div class="day-sport">' + escapeHtml(d.sport) + '</div>' +
+              '<div class="day-name">' + escapeHtml(d.title) + '</div>' +
+              '<div class="day-meta">' + (d.tss ? d.tss + ' TSS · ' + escapeHtml(d.intensity) : 'Bez zátěže') + '</div>' +
+            '</div>' +
+            '<div class="day-controls">' +
+              '<button class="move-btn" type="button" data-move-from="' + i + '" data-move-dir="-1" ' + (i === 0 ? 'disabled' : '') + ' title="Posunout o den dříve" aria-label="Posunout ' + DAY_NAMES[i] + ' doleva">←</button>' +
+              '<button class="move-btn" type="button" data-move-from="' + i + '" data-move-dir="1" ' + (i === 6 ? 'disabled' : '') + ' title="Posunout o den později" aria-label="Posunout ' + DAY_NAMES[i] + ' doprava">→</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('week-summary-meta').textContent =
+          'Celkem ' + Math.floor(totalMin / 60) + ' h ' + (totalMin % 60) + ' min · ' + totalTss + ' TSS';
+
+        grid.querySelectorAll('[data-select-day]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            ui.selectedDayIdx = parseInt(el.getAttribute('data-select-day'), 10);
+            renderWeekGrid();
+            renderWorkoutCard(evaluateSemafor());
+            bindCiteButtons();
+          });
+        });
+
+        grid.querySelectorAll('[data-move-from]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var from = parseInt(btn.getAttribute('data-move-from'), 10);
+            var dir = parseInt(btn.getAttribute('data-move-dir'), 10);
+            swapDays(from, from + dir);
+          });
+        });
+
+        // Drag and Drop
+        grid.querySelectorAll('.day-col').forEach(function (col) {
+          var idx = parseInt(col.getAttribute('data-day-idx'), 10);
+          col.addEventListener('dragstart', function (e) {
+            ui.dragIndex = idx;
+            col.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          col.addEventListener('dragend', function () {
+            col.classList.remove('dragging');
+            grid.querySelectorAll('.drag-over').forEach(function (x) { x.classList.remove('drag-over'); });
+          });
+          col.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            if (ui.dragIndex !== idx) col.classList.add('drag-over');
+          });
+          col.addEventListener('dragleave', function () {
+            col.classList.remove('drag-over');
+          });
+          col.addEventListener('drop', function (e) {
+            e.preventDefault();
+            col.classList.remove('drag-over');
+            if (ui.dragIndex !== null && ui.dragIndex !== idx) {
+              swapDays(ui.dragIndex, idx);
+            }
+            ui.dragIndex = null;
+          });
+        });
+      }
+
+      function swapDays(a, b) {
+        if (b < 0 || b > 6 || a === b) return;
+        var tmp = state.week[a];
+        state.week[a] = state.week[b];
+        state.week[b] = tmp;
+        ui.selectedDayIdx = b;
+        var s = evaluateSemafor();
+        addAudit('Přeskupení týdne', s.label, s.signalsCount, ['LOAD-01'], 'Prohozeny dny ' + DAY_NAMES[a] + ' ↔ ' + DAY_NAMES[b] + '.');
+        saveState();
+        renderWeekGrid();
+        renderWorkoutCard(s);
+        renderAuditTable();
+        bindCiteButtons();
+        showToast('Dny ' + DAY_NAMES[a] + ' a ' + DAY_NAMES[b] + ' byly prohozeny');
+      }
+
+      /* ======================== GRAFY (SVG) ======================== */
+      function renderVstSvgInto(box, tip, series, W, H) {
+        var bMinDef = state.plan.biometrics.hrv60dBandMin || 83;
+        var bMaxDef = state.plan.biometrics.hrv60dBandMax || 113;
+        if (!series || series.length < 2) {
+          box.innerHTML = '<div class="empty-state">Nedostatek dat VST pro vykreslení pásma.</div>';
+          return;
+        }
+        var padL = 42, padR = 16, padT = 18, padB = 34;
+        var vals = [bMinDef, bMaxDef];
+        series.forEach(function (d) {
+          if (d.daily != null) vals.push(d.daily);
+          if (d.bandMin != null) vals.push(d.bandMin);
+          if (d.bandMax != null) vals.push(d.bandMax);
+        });
+        var minV = Math.floor(Math.min.apply(null, vals) - 2);
+        var maxV = Math.ceil(Math.max.apply(null, vals) + 6);
+
+        function xAt(i) { return padL + (i / (series.length - 1)) * (W - padL - padR); }
+        function yAt(v) { return padT + (1 - (v - minV) / Math.max(1, maxV - minV)) * (H - padT - padB); }
+
+        // Gridlines
+        var grid = '';
+        for (var g = 0; g <= 4; g++) {
+          var gv = Math.round(minV + (g / 4) * (maxV - minV));
+          var gy = yAt(gv);
+          grid += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--border)" stroke-width="1"/>';
+          grid += '<text x="' + (padL - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" fill="var(--ink-muted)" font-size="10.5" font-family="var(--font-mono)">' + gv + '</text>';
+        }
+
+        // Contiguous grey baseline bands respecting missing days
+        var bands = '';
+        var run = [];
+        function flushRun() {
+          if (!run.length) return;
+          var topPts = run.map(function (p) { return p.x.toFixed(1) + ',' + p.yTop.toFixed(1); });
+          var botPts = run.slice().reverse().map(function (p) { return p.x.toFixed(1) + ',' + p.yBot.toFixed(1); });
+          if (run.length === 1) {
+            bands += '<rect x="' + (run[0].x - 5).toFixed(1) + '" y="' + run[0].yTop.toFixed(1) + '" width="10" height="' + Math.max(2, run[0].yBot - run[0].yTop).toFixed(1) + '" fill="rgba(148,163,184,0.34)"/>';
+          } else {
+            bands += '<polygon points="' + topPts.concat(botPts).join(' ') + '" fill="rgba(148,163,184,0.32)"/>';
+          }
+          run = [];
+        }
+        series.forEach(function (d, i) {
+          var mn = d.bandMin != null ? d.bandMin : (d.daily != null ? bMinDef : null);
+          var mx = d.bandMax != null ? d.bandMax : (d.daily != null ? bMaxDef : null);
+          if (mn != null && mx != null) {
+            run.push({ x: xAt(i), yTop: yAt(mx), yBot: yAt(mn) });
+          } else {
+            flushRun();
+          }
+        });
+        flushRun();
+
+        var step = series.length > 18 ? 3 : 2;
+        var points = series.map(function (d, i) {
+          var cx = xAt(i);
+          var label = (i % step === 0 || i === series.length - 1)
+            ? '<text x="' + cx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="var(--ink-muted)" font-size="10" font-family="var(--font-mono)">' + escapeHtml(d.date.slice(8)) + '.' + escapeHtml(d.date.slice(5, 7)) + '</text>'
+            : '';
+          if (d.daily == null) return label;
+          var cy = yAt(d.daily);
+          var isUnbalanced = d.status === 'unbalanced' || (d.status !== 'balanced' && d.daily < (d.bandMin || bMinDef));
+          var marker = isUnbalanced
+            ? '<rect x="' + (cx - 4).toFixed(1) + '" y="' + (cy - 4).toFixed(1) + '" width="8" height="8" rx="1.5" fill="#EA580C"/>'
+            : '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.2" fill="#16A34A"/>';
+          return '<g class="vst-pt" data-i="' + i + '" style="cursor:pointer;">' +
+            '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="11" fill="transparent"/>' +
+            marker + label +
+          '</g>';
+        }).join('');
+
+        box.innerHTML =
+          '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Graf stavu VST">' +
+            grid + bands + points +
+          '</svg>' +
+          '<div class="vst-legend">' +
+            '<span><i class="vst-dot"></i>Vyvážený</span>' +
+            '<span><i class="vst-sq"></i>Nevyvážený</span>' +
+            '<span><i class="vst-band"></i>Základní pásmo (' + bMinDef + '–' + bMaxDef + ' ms)</span>' +
+          '</div>';
+
+        box.querySelectorAll('.vst-pt').forEach(function (pt) {
+          function show() {
+            var d = series[parseInt(pt.getAttribute('data-i'), 10)];
+            var st = d.status === 'unbalanced' ? 'Nevyvážený' : 'Vyvážený';
+            var bandTxt = (d.bandMin != null && d.bandMax != null) ? (d.bandMin + '–' + d.bandMax + ' ms') : (bMinDef + '–' + bMaxDef + ' ms');
+            tip.innerHTML = '<strong class="mono">' + escapeHtml(d.date) + '</strong><span class="sep">·</span><span>noc <strong>' + d.daily + ' ms</strong></span><span class="sep">·</span><span>7d průměr ' + (d.avg7d != null ? d.avg7d : '—') + ' ms</span><span class="sep">·</span><span>' + st + '</span><span class="sep">·</span><span>pásmo ' + bandTxt + '</span>';
+          }
+          pt.addEventListener('mouseenter', show);
+          pt.addEventListener('click', show);
+        });
+      }
+
+      function renderFtpChart() {
+        var box = document.getElementById('ftp-chart-box');
+        var tip = document.getElementById('ftp-chart-tip');
+        var titleEl = document.getElementById('overview-chart-title');
+        var subEl = document.getElementById('overview-chart-sub');
+        var extraEl = document.getElementById('overview-chart-extra');
+        var metric = ui.overviewMetric || 'vo2max';
+        if (metric === 'ftp') {
+          metric = 'vo2max';
+          ui.overviewMetric = 'vo2max';
+        }
+        var range = ui.overviewRange || '6m';
+
+        // Sync tab states
+        document.querySelectorAll('[data-ov-metric]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-ov-metric') === metric);
+          if (!b._boundOvM) {
+            b._boundOvM = true;
+            b.addEventListener('click', function () {
+              focusOverviewMetric(b.getAttribute('data-ov-metric'), false);
+            });
+          }
+        });
+        document.querySelectorAll('[data-ov-range]').forEach(function (b) {
+          var rv = b.getAttribute('data-ov-range');
+          var unavailable = metric === 'recovery' && rv !== '4w';
+          b.disabled = unavailable;
+          b.title = unavailable ? 'Pro Stav VST jsou dostupná 4týdenní data' : '';
+          b.classList.toggle('active', rv === range && !unavailable);
+          if (!b._boundOvR) {
+            b._boundOvR = true;
+            b.addEventListener('click', function () {
+              if (b.disabled) return;
+              ui.overviewRange = b.getAttribute('data-ov-range');
+              renderFtpChart();
+              bindCiteButtons();
+            });
+          }
+        });
+
+        extraEl.innerHTML = '';
+
+        // 1. REGENERACE / STAV VST
+        if (metric === 'recovery') {
+          titleEl.textContent = 'Regenerace · Stav VST (Garmin)';
+          subEl.textContent = 'Průměry přes noc a základní pásmo · Chybějící dny jsou vynechány bez zkreslení';
+          renderVstSvgInto(box, tip, state.plan.hrvSeries || [], 760, 235);
+          tip.textContent = 'Najeďte nebo klepněte na den v grafu pro noční VST, 7denní průměr a pásmo.';
+          extraEl.innerHTML =
+            '<div class="factor-list">' +
+              '<div class="factor-item"><div><strong>Spánek</strong><small>' + (state.plan.biometrics.sleepHours != null ? fmtNum(state.plan.biometrics.sleepHours, 1) + ' h' : '—') + '</small></div><span class="factor-rating">Skóre ' + (state.plan.biometrics.sleepScore || '—') + '</span></div>' +
+              '<div class="factor-item"><div><strong>Klidový tep</strong><small>' + (state.plan.biometrics.rhrTodayBpm || '—') + ' bpm</small></div><span class="factor-rating">60d: ' + (state.plan.biometrics.rhr60dBaselineBpm || '—') + ' bpm</span></div>' +
+              '<div class="factor-item"><div><strong>Body Battery · stres</strong><small>BB ' + (state.plan.biometrics.bodyBatteryMorning != null ? state.plan.biometrics.bodyBatteryMorning : '—') + '</small></div><span class="factor-rating">Stres ' + (state.plan.biometrics.stressAvg != null ? state.plan.biometrics.stressAvg : '—') + '</span></div>' +
+            '</div>';
+          return;
+        }
+
+        // 2. STAV TRÉNINKU
+        if (metric === 'status') {
+          var ts = state.plan.trainingStatus || DEFAULT_PLAN.trainingStatus;
+          var tsData = (ts.history && ts.history[range]) ? ts.history[range] : ts.history['6m'];
+          titleEl.textContent = 'Stav tréninku a akutní zátěž (Garmin)';
+          subEl.textContent = ts.summary + ' · Zařízení: ' + ts.device;
+          renderSimpleLineChart(box, tip, tsData, 'acuteLoad', '#D97706', '', function (d) {
+            return '<strong class="mono">Akutní zátěž ' + d.acuteLoad + '</strong><span class="sep">·</span><span>' + escapeHtml(d.status) + '</span><span class="sep">·</span><span>' + escapeHtml(d.focus) + '</span><span class="sep">·</span><span>' + escapeHtml(d.date) + '</span>';
+          });
+          tip.textContent = 'Orientační přehled Garmin (denní rozhodování řídí vlastní semafor Tempo).';
+          extraEl.innerHTML =
+            '<div class="factor-list">' +
+              '<div class="factor-item"><div><strong>VO₂ Max</strong><small>' + fmtNum(ts.vo2maxFactor) + '</small></div><span class="factor-rating">' + escapeHtml(ts.vo2maxFactorRating) + '</span></div>' +
+              '<div class="factor-item"><div><strong>Akutní tréninková zátěž</strong><small>' + fmtNum(ts.acuteLoad) + '</small></div><span class="factor-rating">' + escapeHtml(ts.acuteLoadRating) + '</span></div>' +
+              '<div class="factor-item"><div><strong>Zaměření zátěže</strong><small>Aktuálně</small></div><span class="factor-rating">' + escapeHtml(ts.loadFocus) + '</span></div>' +
+            '</div>';
+          return;
+        }
+
+        // 3. VO2 MAX (výchozí)
+        var vo2 = state.plan.vo2max || DEFAULT_PLAN.vo2max;
+        var vo2Data = (vo2.history && vo2.history[range]) ? vo2.history[range] : vo2.history['6m'];
+        titleEl.textContent = 'VO₂ Max · Historie';
+        subEl.textContent = vo2.percentileText + ' (' + vo2.ageGroup + ')';
+        renderSimpleLineChart(box, tip, vo2Data, 'value', '#7C3AED', 'ml/kg/min', function (d) {
+          return '<strong class="mono">' + d.value + ' ml/kg/min</strong><span class="sep">·</span><span>' + escapeHtml(d.rating) + '</span><span class="sep">·</span><span>' + escapeHtml(d.date) + '</span><span class="sep">·</span><span>' + escapeHtml(d.note || '') + '</span>';
+        });
+        tip.textContent = 'Klepněte na bod grafu pro hodnotu VO₂ Max a zařazení.';
+        extraEl.innerHTML =
+          '<div class="factor-list">' +
+            '<div class="factor-item"><div><strong>Aktuální VO₂ Max</strong><small>' + fmtNum(vo2.current) + ' ml/kg/min</small></div><span class="factor-rating" style="color:#7C3AED;">' + escapeHtml(vo2.rating) + '</span></div>' +
+            '<div class="factor-item"><div><strong>Faktor ve stavu tréninku</strong><small>' + fmtNum(vo2.trainingStatusFactor) + ' ml/kg/min</small></div><span class="factor-rating">' + escapeHtml(vo2.rating) + '</span></div>' +
+            '<div class="factor-item"><div><strong>Věková kategorie</strong><small>' + escapeHtml(vo2.ageGroup) + '</small></div><span class="factor-rating">Top 5 %</span></div>' +
+          '</div>';
+      }
+
+      function renderSimpleLineChart(box, tip, data, key, strokeColor, unit, tipFormatter) {
+        if (!data || data.length < 2) {
+          box.innerHTML = '<div class="empty-state">Nedostatek dat pro vykreslení grafu.</div>';
+          return;
+        }
+        var W = 760, H = 225, padL = 48, padR = 24, padT = 20, padB = 34;
+        var nums = data.map(function (d) { return Number(d[key]); });
+        var spread = Math.max(2, Math.max.apply(null, nums) - Math.min.apply(null, nums));
+        var pad = Math.max(1, Math.round(spread * 0.25));
+        var minV = Math.floor(Math.min.apply(null, nums) - pad);
+        var maxV = Math.ceil(Math.max.apply(null, nums) + pad);
+
+        function xAt(i) { return padL + (i / (data.length - 1)) * (W - padL - padR); }
+        function yAt(v) { return padT + (1 - (v - minV) / Math.max(1, maxV - minV)) * (H - padT - padB); }
+
+        var gridLines = '';
+        for (var g = 0; g <= 4; g++) {
+          var gv = Math.round(minV + (g / 4) * (maxV - minV));
+          var gy = yAt(gv);
+          gridLines += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--border)" stroke-width="1"/>';
+          gridLines += '<text x="' + (padL - 8) + '" y="' + (gy + 4) + '" text-anchor="end" fill="var(--ink-muted)" font-size="11" font-family="var(--font-mono)">' + gv + '</text>';
+        }
+
+        var pathD = data.map(function (d, i) { return (i === 0 ? 'M' : 'L') + xAt(i).toFixed(1) + ',' + yAt(Number(d[key])).toFixed(1); }).join(' ');
+        var areaD = pathD + ' L' + xAt(data.length - 1).toFixed(1) + ',' + (H - padB) + ' L' + xAt(0).toFixed(1) + ',' + (H - padB) + ' Z';
+
+        var dots = data.map(function (d, i) {
+          var cx = xAt(i).toFixed(1), cy = yAt(Number(d[key])).toFixed(1);
+          var lbl = d.date.slice(5, 7) + '/' + d.date.slice(2, 4);
+          return '<g class="gen-pt" data-i="' + i + '" style="cursor:pointer;">' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="transparent"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="var(--surface)" stroke="' + strokeColor + '" stroke-width="2.5"/>' +
+            '<text x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="var(--font-mono)">' + escapeHtml(lbl) + '</text>' +
+          '</g>';
+        }).join('');
+
+        box.innerHTML =
+          '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Trend vybrané metriky">' +
+            gridLines +
+            '<path d="' + areaD + '" fill="' + strokeColor + '" fill-opacity="0.10"/>' +
+            '<path d="' + pathD + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+            dots +
+          '</svg>';
+
+        box.querySelectorAll('.gen-pt').forEach(function (pt) {
+          function show() {
+            var d = data[parseInt(pt.getAttribute('data-i'), 10)];
+            tip.innerHTML = tipFormatter(d);
+          }
+          pt.addEventListener('mouseenter', show);
+          pt.addEventListener('click', show);
+        });
+      }
+
+      function renderHrvChart() {
+        var box = document.getElementById('hrv-chart-box');
+        var tip = document.getElementById('hrv-chart-tip');
+        renderVstSvgInto(box, tip, state.plan.hrvSeries || [], 540, 220);
+      }
+
+      function renderPowerCurve() {
+        var box = document.getElementById('power-curve-box');
+        var sum = document.getElementById('power-curve-summary');
+        var curve = state.plan.powerCurve || [];
+        var w = getCurrentWeight();
+        if (!curve.length) {
+          box.innerHTML = '<div class="empty-state">Výkonová křivka není k dispozici.</div>';
+          return;
+        }
+        var maxP = Math.max.apply(null, curve.map(function (c) { return Math.max(c.current, c.seasonBest); }));
+        var rows = curve.map(function (c) {
+          var pctCur = Math.round((c.current / maxP) * 100);
+          var pctBest = Math.round((c.seasonBest / maxP) * 100);
+          return '<div style="margin-bottom:10px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">' +
+              '<span><strong class="mono">' + escapeHtml(c.label) + '</strong> <span style="color:var(--ink-muted)">· ' + escapeHtml(c.profileNote) + '</span></span>' +
+              '<span class="mono"><strong>' + c.current + ' W</strong> (' + fmtNum(c.current / w, 2) + ' W/kg) <span style="color:var(--ink-muted)">/ max ' + c.seasonBest + '</span></span>' +
+            '</div>' +
+            '<div style="position:relative;height:10px;border-radius:99px;background:var(--surface-subtle);border:1px solid var(--border);overflow:hidden;">' +
+              '<div style="position:absolute;top:0;left:0;bottom:0;width:' + pctBest + '%;background:var(--border-strong);"></div>' +
+              '<div style="position:absolute;top:0;left:0;bottom:0;width:' + pctCur + '%;background:var(--accent);border-radius:99px;"></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        box.innerHTML = rows;
+
+        // Identify strength & weakness
+        var ratios = curve.map(function (c) { return { label: c.label, note: c.profileNote, ratio: c.current / Math.max(1, c.seasonBest) }; });
+        ratios.sort(function (a, b) { return b.ratio - a.ratio; });
+        var lastDrift = state.plan.biometrics.hrDriftPct;
+        sum.innerHTML = '<span>Nejsilnější aktuálně: <strong>' + escapeHtml(ratios[0].label) + '</strong> (' + escapeHtml(ratios[0].note) + ')</span><span class="sep">·</span><span>Prostor pro růst: <strong>' + escapeHtml(ratios[ratios.length - 1].label) + '</strong></span><span class="sep">·</span><span>Decoupling poslední jízdy: <strong class="mono">' + (lastDrift != null ? fmtNum(lastDrift, 1) + ' %' : '—') + '</strong></span>';
+      }
+
+      /* ======================== KALENDÁŘ & AUDIT ======================== */
+      function renderCalendar() {
+        var title = new Date(ui.calYear, ui.calMonth, 1).toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
+        document.getElementById('cal-month-title').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+
+        var grid = document.getElementById('cal-grid');
+        var firstDay = new Date(ui.calYear, ui.calMonth, 1);
+        var offset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+        var daysInMonth = new Date(ui.calYear, ui.calMonth + 1, 0).getDate();
+        var acts = (state.plan.activities || []).filter(function (a) {
+          return ui.sportFilter === 'all' || a.sport === ui.sportFilter;
+        });
+
+        var html = '';
+        for (var e = 0; e < offset; e++) html += '<div class="cal-cell empty"></div>';
+
+        var today = todayIso();
+        for (var d = 1; d <= daysInMonth; d++) {
+          var iso = ui.calYear + '-' + String(ui.calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          var dayActs = acts.filter(function (a) { return a.date === iso; });
+          var cls = 'cal-cell' + (dayActs.length ? ' has-act' : '') + (iso === today ? ' today-cell' : '');
+          var inner = '<span class="cal-daynum">' + d + '</span>';
+          if (dayActs.length) {
+            inner += '<span class="cal-act-title">' + escapeHtml(dayActs[0].title) + '</span>';
+            inner += '<span class="cal-act-meta">' + escapeHtml(dayActs[0].sport) + ' · ' + dayActs[0].durationMin + ' m</span>';
+            if (dayActs.length > 1) inner += '<span class="cal-act-meta">+' + (dayActs.length - 1) + ' další</span>';
+          }
+          html += '<button type="button" class="' + cls + '" ' + (dayActs.length ? 'data-act-date="' + iso + '"' : 'disabled') + '>' + inner + '</button>';
+        }
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('[data-act-date]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var iso = btn.getAttribute('data-act-date');
+            var list = acts.filter(function (a) { return a.date === iso; });
+            openActivityModal(iso, list);
+          });
+        });
+      }
+
+      function renderAuditTable() {
+        var tbody = document.getElementById('audit-tbody');
+        if (!state.audit.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);">Zatím žádné záznamy v auditním logu.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = state.audit.slice(0, 40).map(function (row) {
+          var cards = (row.cards || []).map(function (id) {
+            return '<button type="button" class="cite-btn" data-card="' + escapeHtml(id) + '" style="margin-right:4px;margin-bottom:2px;">[' + escapeHtml(id) + ']</button>';
+          }).join('');
+          return '<tr>' +
+            '<td class="mono" style="white-space:nowrap;">' + escapeHtml(fmtTime(row.timestamp)) + '</td>' +
+            '<td><strong>' + escapeHtml(row.event) + '</strong></td>' +
+            '<td class="mono" style="white-space:nowrap;">' + escapeHtml(row.state) + '</td>' +
+            '<td class="mono">' + escapeHtml(row.signals || '—') + '</td>' +
+            '<td>' + cards + '</td>' +
+            '<td style="color:var(--ink-2);">' + escapeHtml(row.note || '') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      /* ======================== HYPOTÉZY (L5) & KARTY (L1) ======================== */
+      function renderHypotheses() {
+        var wrap = document.getElementById('hypotheses-list');
+        document.getElementById('hyp-rollback-btn').disabled = !state.hypothesisUndoStack.length;
+
+        if (!state.hypotheses.length) {
+          wrap.innerHTML = '<div class="empty-state">Žádné aktivní hypotézy. Přidejte vlastní pozorování tlačítkem výše.</div>';
+          return;
+        }
+
+        wrap.innerHTML = state.hypotheses.map(function (h, idx) {
+          var pct = Math.min(100, Math.round((h.obsCount / Math.max(1, h.targetObs)) * 100));
+          var fillCls = h.status === 'Ověřeno' ? 'ok' : h.status === 'Testování' ? '' : 'warn';
+          return '<div class="hyp-item">' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;">' +
+              '<div style="flex:1;min-width:220px;">' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:3px;" class="mono">' + escapeHtml(h.id) + ' · ' + h.obsCount + '/' + h.targetObs + ' pozorování · ' + escapeHtml(h.status) + '</div>' +
+                '<p style="font-size:0.92rem;font-weight:600;color:var(--ink);">' + escapeHtml(h.statement) + '</p>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+                '<select class="input" data-hyp-status="' + idx + '" style="min-height:34px;padding:4px 8px;font-size:0.8rem;">' +
+                  ['Stínový režim', 'Testování', 'Ověřeno', 'Pozastaveno'].map(function (st) {
+                    return '<option value="' + st + '" ' + (h.status === st ? 'selected' : '') + '>' + st + '</option>';
+                  }).join('') +
+                '</select>' +
+                '<button class="btn btn-secondary btn-sm" type="button" data-hyp-inc="' + idx + '">+1 pozorování</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill ' + fillCls + '" style="width:' + pct + '%;"></div></div>' +
+          '</div>';
+        }).join('');
+
+        wrap.querySelectorAll('[data-hyp-inc]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var i = parseInt(btn.getAttribute('data-hyp-inc'), 10);
+            state.hypothesisUndoStack.push(deepClone(state.hypotheses));
+            state.hypotheses[i].obsCount = Math.min(state.hypotheses[i].targetObs, state.hypotheses[i].obsCount + 1);
+            if (state.hypotheses[i].obsCount >= state.hypotheses[i].targetObs && state.hypotheses[i].status !== 'Ověřeno') {
+              state.hypotheses[i].status = 'Ověřeno';
+            }
+            addAudit('Hypotéza L5', evaluateSemafor().label, '—', ['HRV-01'], state.hypotheses[i].id + ': pozorování ' + state.hypotheses[i].obsCount + '/' + state.hypotheses[i].targetObs + ' (' + state.hypotheses[i].status + ').');
+            saveState();
+            renderHypotheses();
+            renderAuditTable();
+            showToast('Přidáno pozorování k ' + state.hypotheses[i].id);
+          });
+        });
+
+        wrap.querySelectorAll('[data-hyp-status]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            var i = parseInt(sel.getAttribute('data-hyp-status'), 10);
+            state.hypothesisUndoStack.push(deepClone(state.hypotheses));
+            state.hypotheses[i].status = sel.value;
+            addAudit('Hypotéza L5', evaluateSemafor().label, '—', ['HRV-01'], state.hypotheses[i].id + ' změněna na stav „' + sel.value + '“.');
+            saveState();
+            renderHypotheses();
+            renderAuditTable();
+          });
+        });
+      }
+
+      function renderKnowledgeDirectory() {
+        var q = (document.getElementById('kb-search').value || '').trim().toLowerCase();
+        var filtered = KNOWLEDGE_CARDS.filter(function (k) {
+          return !q || (k.id + ' ' + k.title + ' ' + k.rule + ' ' + k.layer).toLowerCase().indexOf(q) !== -1;
+        });
+        document.getElementById('knowledge-list').innerHTML = filtered.map(function (k) {
+          return '<button type="button" class="k-item" data-card="' + escapeHtml(k.id) + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">' +
+              '<span class="mono" style="font-size:0.78rem;font-weight:600;color:var(--accent);">[' + escapeHtml(k.id) + ']</span>' +
+              '<span style="font-size:0.74rem;color:var(--ink-muted);">' + escapeHtml(k.layer) + '</span>' +
+            '</div>' +
+            '<strong style="font-size:0.9rem;color:var(--ink);">' + escapeHtml(k.title) + '</strong>' +
+            '<span style="font-size:0.82rem;color:var(--ink-2);line-height:1.45;">' + escapeHtml(k.rule) + '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      /* ======================== ZÁVOD, PACING & SERVIS ======================== */
+      function renderRaceSection() {
+        var r = state.race;
+        document.getElementById('race-name').value = r.name;
+        document.getElementById('race-month').value = r.month;
+        document.getElementById('race-mode').value = r.mode;
+        document.getElementById('race-distance').value = r.distanceKm;
+        document.getElementById('race-elev').value = r.elevationM;
+        document.getElementById('athlete-weight').value = getCurrentWeight();
+        document.getElementById('athlete-ftp-edit').value = getCurrentFtp();
+
+        var ftp = getCurrentFtp();
+        var w = getCurrentWeight();
+        var intensityFactor = r.mode === 'aggro' ? 0.82 : r.mode === 'steady' ? 0.70 : 0.76;
+        var targetNp = Math.round(ftp * intensityFactor);
+        var climbPenalty = (r.elevationM / Math.max(1, r.distanceKm)) * 0.14;
+        var estSpeed = Math.max(19, Math.min(37, 25.5 + (targetNp / w - 2.6) * 6.5 - climbPenalty));
+        var durationH = r.distanceKm / estSpeed;
+        var h = Math.floor(durationH);
+        var m = Math.round((durationH - h) * 60);
+        var totalKj = Math.round(targetNp * 0.94 * durationH * 3.6);
+        var carbsGph = durationH >= 3 ? (r.mode === 'aggro' ? 85 : 70) : 60;
+        var bottles = Math.max(2, Math.ceil((durationH * 650) / 750));
+
+        // Weeks countdown
+        var raceDate = new Date((r.month || '2027-05') + '-15T08:00:00');
+        var weeksLeft = Math.max(0, Math.round((raceDate.getTime() - Date.now()) / (7 * 86400000)));
+        var phase = weeksLeft <= 2 ? 'Odlehčení / Taper (LOAD-03)' : (state.plan.load.blockWeekIndex >= 3 ? 'Odlehčovací týden (LOAD-02)' : 'Rozvojový blok (LOAD-01)');
+
+        document.getElementById('pacing-output').innerHTML =
+          '<div class="pacing-cell"><span>Do závodu</span><strong>' + weeksLeft + ' týd.</strong></div>' +
+          '<div class="pacing-cell"><span>Odhadovaný čas</span><strong>' + h + ' h ' + String(m).padStart(2, '0') + ' m</strong></div>' +
+          '<div class="pacing-cell"><span>Průměrná rychlost</span><strong>' + fmtNum(estSpeed, 1) + ' km/h</strong></div>' +
+          '<div class="pacing-cell"><span>Cílové NP</span><strong>' + targetNp + ' W · ' + fmtNum(targetNp / w, 2) + '</strong></div>' +
+          '<div class="pacing-cell"><span>Energetický výdej</span><strong>' + fmtNum(totalKj) + ' kJ</strong></div>' +
+          '<div class="pacing-cell"><span>Výživa (NUT-01)</span><strong>' + carbsGph + ' g/h · ' + bottles + ' bid.</strong></div>';
+
+        var ratio = state.plan.load.previous4wAvgTss > 0 ? state.plan.load.currentWeekTss / state.plan.load.previous4wAvgTss : 1;
+        var spikeText = ratio > 1.20
+          ? ' · Informační poznámka: týdenní zátěž vyskočila o +' + Math.round((ratio - 1) * 100) + ' % nad 4t průměr (ACWR se nepoužívá jako prediktor zranění).'
+          : ' · Týdenní zátěž v běžném rozmezí vůči 4t průměru.';
+        document.getElementById('load-phase-notice').textContent = 'Aktuální fáze: ' + phase + spikeText;
+      }
+
+      function renderServiceList() {
+        var wrap = document.getElementById('service-list');
+        wrap.innerHTML = state.service.map(function (item, i) {
+          var pct = Math.min(100, Math.round((item.currentKm / Math.max(1, item.intervalKm)) * 100));
+          var remain = item.intervalKm - item.currentKm;
+          var cls = pct >= 95 ? 'danger' : pct >= 75 ? 'warn' : 'ok';
+          return '<div class="service-row">' +
+            '<div class="service-top">' +
+              '<div>' +
+                '<strong style="font-size:0.94rem;">' + escapeHtml(item.name) + '</strong>' +
+                '<div class="card-sub">Naposledy: ' + escapeHtml(item.lastDate || '—') + ' · interval ' + fmtNum(item.intervalKm) + ' km</div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:10px;">' +
+                '<span class="mono" style="font-size:0.9rem;font-weight:600;">' + fmtNum(item.currentKm) + ' / ' + fmtNum(item.intervalKm) + ' km</span>' +
+                '<button class="btn btn-secondary btn-sm" type="button" data-service-reset="' + i + '">Proveden servis</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill ' + cls + '" style="width:' + pct + '%;"></div></div>' +
+            '<div style="font-size:0.78rem;color:var(--ink-muted);">' +
+              (remain <= 0 ? 'Překročen interval o ' + fmtNum(Math.abs(remain)) + ' km — doporučen servis.' : 'Zbývá ' + fmtNum(remain) + ' km do servisu.') +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        wrap.querySelectorAll('[data-service-reset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var i = parseInt(btn.getAttribute('data-service-reset'), 10);
+            var item = state.service[i];
+            item.currentKm = 0;
+            item.lastDate = todayIso();
+            addAudit('Servis kola', evaluateSemafor().label, '—', ['LOAD-01'], 'Vynulován interval: ' + item.name + '.');
+            saveState();
+            renderServiceList();
+            renderAuditTable();
+            showToast('Servis zaznamenán: ' + item.name);
+          });
+        });
+      }
+
+      /* ======================== MODALY ======================== */
+      var modalBackdrop = document.getElementById('modal-backdrop');
+      function openModal(title, sub, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-sub').textContent = sub || '';
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        modalBackdrop.classList.add('open');
+      }
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      function openKnowledgeCard(id) {
+        var k = KNOWLEDGE_CARDS.find(function (c) { return c.id === id; });
+        if (!k) return;
+        openModal(
+          '[' + k.id + '] ' + k.title,
+          k.layer,
+          '<p><strong>Pravidlo:</strong> ' + escapeHtml(k.rule) + '</p>' +
+          '<p><strong>Doporučená akce:</strong> ' + escapeHtml(k.action) + '</p>'
+        );
+      }
+
+      function bindCiteButtons() {
+        document.querySelectorAll('[data-card]').forEach(function (btn) {
+          if (btn._boundCard) return;
+          btn._boundCard = true;
+          btn.addEventListener('click', function () {
+            openKnowledgeCard(btn.getAttribute('data-card'));
+          });
+        });
+      }
+
+      function openFtpProposalModal(oldFtp, newFtp) {
+        var oldZ = computeZones(oldFtp);
+        var newZ = computeZones(newFtp);
+        var rows = oldZ.map(function (z, i) {
+          return '<tr><td><strong>' + z.code + '</strong> ' + escapeHtml(z.name) + '</td><td class="right mono">' + z.min + '–' + z.max + ' W</td><td class="right mono" style="color:var(--accent);font-weight:600;">' + newZ[i].min + '–' + newZ[i].max + ' W</td></tr>';
+        }).join('');
+        openModal(
+          'Potvrdit přepočet zón (PHY-01)',
+          'Úroveň autonomie L3 — změna vyžaduje schválení sportovcem',
+          '<p>' + escapeHtml(state.plan.athlete.proposedFtpReason || 'Navržena změna FTP na základě posledních výkonů.') + '</p>' +
+          '<div class="table-wrap"><table><thead><tr><th>Zóna</th><th class="right">Současná (' + oldFtp + ' W)</th><th class="right">Nová (' + newFtp + ' W)</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">' +
+            '<button class="btn btn-secondary" type="button" id="ftp-cancel-btn">Ponechat ' + oldFtp + ' W</button>' +
+            '<button class="btn btn-primary" type="button" id="ftp-confirm-btn">Potvrdit ' + newFtp + ' W</button>' +
+          '</div>'
+        );
+        document.getElementById('ftp-cancel-btn').addEventListener('click', closeModal);
+        document.getElementById('ftp-confirm-btn').addEventListener('click', function () {
+          state.ftpOverride = newFtp;
+          state.ftpAcceptedFromProposal = true;
+          addAudit('Přepočet zón L3', evaluateSemafor().label, '—', ['PHY-01'], 'Sportovec potvrdil změnu FTP z ' + oldFtp + ' W na ' + newFtp + ' W.');
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('FTP aktualizováno na ' + newFtp + ' W a zóny přepočteny');
+        });
+      }
+
+      function openActivityModal(iso, list) {
+        var html = list.map(function (a) {
+          var dec = a.decouplingPct != null ? fmtNum(a.decouplingPct, 1) + ' %' + (a.decouplingPct > 5 ? ' (nad 5 % → PHY-03)' : '') : '—';
+          return '<div style="padding:12px 0;border-bottom:1px solid var(--border);">' +
+            '<strong style="font-size:1rem;color:var(--ink);">' + escapeHtml(a.title) + '</strong>' +
+            '<div class="card-sub" style="margin-bottom:8px;">' + escapeHtml(a.sport) + ' · ' + a.durationMin + ' min' + (a.distanceKm ? ' · ' + fmtNum(a.distanceKm, 1) + ' km' : '') + (a.elevationM ? ' · ' + a.elevationM + ' m' : '') + '</div>' +
+            '<div class="mono" style="font-size:0.84rem;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">' +
+              '<span>AP/NP: ' + (a.avgPowerW ? a.avgPowerW + ' / ' + (a.normPowerW || a.avgPowerW) + ' W' : '—') + '</span>' +
+              '<span>Práce: ' + (a.energyKj ? fmtNum(a.energyKj) + ' kJ' : '—') + '</span>' +
+              '<span>Decoupling: ' + escapeHtml(dec) + '</span>' +
+              '<span>RPE / TSS: ' + (a.rpe || '—') + ' / ' + (a.tss || '—') + '</span>' +
+            '</div>' +
+            (a.note ? '<p style="margin-top:8px;font-size:0.84rem;">' + escapeHtml(a.note) + '</p>' : '') +
+          '</div>';
+        }).join('');
+        openModal('Aktivity · ' + iso, 'Záznamy z Garmin Connect Personal API', html);
+      }
+
+      function openIosGuideModal() {
+        openModal(
+          'Instalace na iPhone / iPad',
+          'Safari · přidání na plochu jako samostatná aplikace',
+          '<p>1. Otevřete Tempo v prohlížeči <strong>Safari</strong>.</p>' +
+          '<p>2. Klepněte na ikonu <strong>Sdílet</strong> (čtvereček se šipkou nahoru).</p>' +
+          '<p>3. Sjeďte dolů a zvolte <strong>Přidat na plochu</strong>.</p>' +
+          '<p>4. Potvrďte tlačítkem <strong>Přidat</strong>. Tempo poběží na celou obrazovku bez adresního řádku.</p>'
+        );
+      }
+
+      /* ======================== SYNCHRONIZACE (GARMIN API PROXY / ./plan.json) ======================== */
+      async function checkGarminProxyStatus() {
+        try {
+          var res = await fetch('/api/garmin/status?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('no-proxy');
+          var data = await res.json();
+          ui.garminApiStatus = Object.assign({ reachable: true }, data);
+        } catch (e) {
+          ui.garminApiStatus = { reachable: false, configured: false };
+        }
+        renderGarminStatusBox();
+        return ui.garminApiStatus;
+      }
+
+      async function syncPlanJson(silent, forceApiOnly) {
+        var btn = document.getElementById('sync-btn');
+        var icon = document.getElementById('sync-icon');
+        var lbl = document.getElementById('sync-label');
+        var proxyBtn = document.getElementById('garmin-proxy-sync-btn');
+        btn.disabled = true;
+        if (proxyBtn) proxyBtn.disabled = true;
+        icon.classList.add('spin');
+        lbl.textContent = 'Načítám…';
+
+        try {
+          var status = await checkGarminProxyStatus();
+
+          // 1. Pokud je na serveru nastaven GARMIN_PERSONAL_API_KEY, načti data živě přes proxy
+          if (status.reachable && status.configured) {
+            var apiRes = await fetch('/api/garmin/sync', {
+              method: 'POST',
+              headers: { 'X-Tempo-Sync': '1', 'Accept': 'application/json' },
+              cache: 'no-store'
+            });
+            var apiBody = await apiRes.json().catch(function () { return {}; });
+            if (!apiRes.ok) {
+              throw new Error(apiBody.message || ('Chyba Garmin API (HTTP ' + apiRes.status + ')'));
+            }
+            state.plan = mergePlanSafely(apiBody.plan);
+            state.isLivePlan = true;
+            state.syncOrigin = 'garmin_api';
+            state.lastSyncAt = apiBody.syncedAt || new Date().toISOString();
+            addAudit(
+              'Synchronizace Garmin API',
+              evaluateSemafor().label,
+              evaluateSemafor().signalsCount,
+              ['HRV-01', 'REC-01'],
+              'Načtené sekce: ' + ((apiBody.fetchedSections && apiBody.fetchedSections.length) ? apiBody.fetchedSections.join(', ') : 'žádné nové záznamy') + '.'
+            );
+            saveState();
+            await checkGarminProxyStatus();
+            renderAll();
+            if (!silent) {
+              showToast('Garmin API synchronizováno (' + ((apiBody.fetchedSections || []).join(', ') || 'bez změn') + ')');
+            }
+            return;
+          }
+
+          if (forceApiOnly && status.reachable && !status.configured) {
+            showToast('Nejprve nastavte GARMIN_PERSONAL_API_KEY v Secrets');
+            return;
+          }
+
+          // 2. Fallback: pull z ./plan.json (GitHub Actions / Cloudflare Worker / lokální export)
+          var res = await fetch('./plan.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var raw = await res.json();
+          state.plan = mergePlanSafely(raw);
+          state.isLivePlan = true;
+          state.syncOrigin = 'plan_json';
+          state.lastSyncAt = new Date().toISOString();
+          saveState();
+          renderAll();
+          if (!silent) {
+            showToast(status.reachable && !status.configured
+              ? 'Načteno z ./plan.json (Garmin klíč ještě není v Secrets)'
+              : 'Data synchronizována z ./plan.json');
+          }
+        } catch (err) {
+          if (!silent) {
+            showToast((err && err.message) ? err.message : 'Synchronizace se nezdařila — používám lokální hodnoty');
+          }
+          renderContextStrip();
+        } finally {
+          btn.disabled = false;
+          if (proxyBtn) proxyBtn.disabled = false;
+          icon.classList.remove('spin');
+          lbl.textContent = 'Synchronizovat';
+        }
+      }
+
+      var garminProxyBtn = document.getElementById('garmin-proxy-sync-btn');
+      if (garminProxyBtn) {
+        garminProxyBtn.addEventListener('click', function () {
+          syncPlanJson(false, true);
+        });
+      }
+
+      /* ======================== NAVIGACE, TÉMA & UDÁLOSTI ======================== */
+      function switchTab(tab) {
+        ui.activeTab = tab;
+        document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+        document.getElementById('view-' + tab).classList.add('active');
+        document.querySelectorAll('[data-tab]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.getElementById('brand-link').addEventListener('click', function (e) {
+        e.preventDefault();
+        switchTab('overview');
+      });
+
+      // Theme toggle
+      function applyThemeIcons() {
+        var dark = document.documentElement.classList.contains('dark');
+        document.getElementById('theme-icon-moon').style.display = dark ? 'none' : 'block';
+        document.getElementById('theme-icon-sun').style.display = dark ? 'block' : 'none';
+        document.getElementById('meta-theme-color').setAttribute('content', dark ? '#0B0F15' : '#FFFFFF');
+        document.getElementById('meta-apple-status').setAttribute('content', dark ? 'black-translucent' : 'default');
+      }
+      applyThemeIcons();
+      document.getElementById('theme-toggle').addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('tempo_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        applyThemeIcons();
+      });
+
+      document.getElementById('sync-btn').addEventListener('click', function () { syncPlanJson(false); });
+
+      // Check-in live bindings
+      function updateCheckinFromUI() {
+        state.checkin.safe01 = document.getElementById('chk-safe01').checked;
+        state.checkin.safe02 = document.getElementById('chk-safe02').checked;
+        state.checkin.safe03 = document.getElementById('chk-safe03').checked;
+        state.checkin.env01 = document.getElementById('chk-env01').checked;
+        state.checkin.highRpe = document.getElementById('chk-high-rpe').checked;
+        state.checkin.fatigue = parseInt(document.getElementById('rng-fatigue').value, 10);
+        state.checkin.soreness = parseInt(document.getElementById('rng-soreness').value, 10);
+        state.checkin.sleepQuality = parseInt(document.getElementById('rng-sleepq').value, 10);
+        saveState();
+        syncCheckinControls();
+        var s = evaluateSemafor();
+        renderSemafor(s);
+        renderWorkoutCard(s);
+        bindCiteButtons();
+      }
+      ['chk-safe01', 'chk-safe02', 'chk-safe03', 'chk-env01', 'chk-high-rpe', 'rng-fatigue', 'rng-soreness', 'rng-sleepq'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', updateCheckinFromUI);
+        document.getElementById(id).addEventListener('change', updateCheckinFromUI);
+      });
+
+      document.getElementById('save-checkin-btn').addEventListener('click', function () {
+        state.checkin.date = todayIso();
+        state.checkin.submitted = true;
+        state.checkin.submittedAt = new Date().toISOString();
+        var s = evaluateSemafor();
+        addAudit('Ranní check-in', s.label, s.signalsCount, s.cards.slice(0, 4), 'Únava ' + state.checkin.fatigue + '/10, bolest ' + state.checkin.soreness + '/10, spánek ' + state.checkin.sleepQuality + '/10.');
+        saveState();
+        renderAll();
+        showToast('Ranní check-in uložen (' + s.label + ')');
+      });
+
+      document.getElementById('checkin-reset-btn').addEventListener('click', function () {
+        state.checkin = { date: todayIso(), submitted: false, safe01: false, safe02: false, safe03: false, env01: false, fatigue: 3, soreness: 2, sleepQuality: 8, highRpe: false };
+        saveState();
+        renderAll();
+        showToast('Dotazník vrácen do výchozích hodnot');
+      });
+
+      // Calendar controls
+      document.getElementById('cal-prev').addEventListener('click', function () {
+        ui.calMonth--;
+        if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', function () {
+        ui.calMonth++;
+        if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; }
+        renderCalendar();
+      });
+      document.querySelectorAll('#sport-filter .seg-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          ui.sportFilter = b.getAttribute('data-sport');
+          document.querySelectorAll('#sport-filter .seg-btn').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          renderCalendar();
+        });
+      });
+
+      document.getElementById('export-audit-btn').addEventListener('click', function () {
+        downloadFile('tempo-audit-log.json', JSON.stringify(state.audit, null, 2), 'application/json');
+        showToast('Auditní log exportován');
+      });
+
+      // Knowledge search & hypotheses
+      document.getElementById('kb-search').addEventListener('input', function () {
+        renderKnowledgeDirectory();
+        bindCiteButtons();
+      });
+
+      document.getElementById('hyp-rollback-btn').addEventListener('click', function () {
+        if (!state.hypothesisUndoStack.length) return;
+        state.hypotheses = state.hypothesisUndoStack.pop();
+        addAudit('Rollback L5', evaluateSemafor().label, '—', ['HRV-01'], 'Poslední změna u vlastních hypotéz byla vrácena zpět.');
+        saveState();
+        renderHypotheses();
+        renderAuditTable();
+        showToast('Změna u hypotéz vrácena');
+      });
+
+      document.getElementById('hyp-add-btn').addEventListener('click', function () {
+        var nextId = 'H-' + String(state.hypotheses.length + 1).padStart(4, '0');
+        openModal(
+          'Nová vlastní hypotéza (L5)',
+          'Začne ve stínovém režimu s cílem 10 pozorování',
+          '<div class="field"><label for="new-hyp-text">Tvrzení k ověření</label><textarea id="new-hyp-text" class="input" rows="3" placeholder="Např. Po 2 dnech bez kofeinu mám o 3 bpm nižší klidový tep."></textarea></div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">' +
+            '<button class="btn btn-secondary" type="button" id="new-hyp-cancel">Zrušit</button>' +
+            '<button class="btn btn-primary" type="button" id="new-hyp-save">Přidat ' + nextId + '</button>' +
+          '</div>'
+        );
+        document.getElementById('new-hyp-cancel').addEventListener('click', closeModal);
+        document.getElementById('new-hyp-save').addEventListener('click', function () {
+          var txt = (document.getElementById('new-hyp-text').value || '').trim();
+          if (!txt) return;
+          state.hypothesisUndoStack.push(deepClone(state.hypotheses));
+          state.hypotheses.unshift({ id: nextId, statement: txt, obsCount: 0, targetObs: 10, status: 'Stínový režim' });
+          addAudit('Nová hypotéza L5', evaluateSemafor().label, '—', ['HRV-01'], 'Vytvořena hypotéza ' + nextId + '.');
+          saveState();
+          closeModal();
+          renderHypotheses();
+          renderAuditTable();
+          showToast('Hypotéza ' + nextId + ' přidána');
+        });
+      });
+
+      // Race form
+      document.getElementById('race-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.race.name = document.getElementById('race-name').value.trim() || 'Cílový závod';
+        state.race.month = document.getElementById('race-month').value || '2027-05';
+        state.race.mode = document.getElementById('race-mode').value;
+        state.race.distanceKm = Math.max(10, Number(document.getElementById('race-distance').value) || 165);
+        state.race.elevationM = Math.max(0, Number(document.getElementById('race-elev').value) || 0);
+        var newWeight = Number(document.getElementById('athlete-weight').value);
+        if (newWeight >= 40 && newWeight <= 130) state.weightOverride = newWeight;
+        var newFtp = Number(document.getElementById('athlete-ftp-edit').value);
+        if (newFtp >= 100 && newFtp <= 550 && newFtp !== getCurrentFtp()) {
+          state.ftpOverride = Math.round(newFtp);
+          state.ftpAcceptedFromProposal = true;
+          addAudit('Ruční změna FTP', evaluateSemafor().label, '—', ['PHY-01'], 'FTP ručně upraveno sportovcem na ' + state.ftpOverride + ' W.');
+        }
+        saveState();
+        renderAll();
+        showToast('Pacing a parametry uloženy');
+      });
+
+      // Add bike km modal
+      document.getElementById('add-km-btn').addEventListener('click', function () {
+        openModal(
+          'Přičíst ujeté kilometry',
+          'Připočte vzdálenost ke všem servisním intervalům kola',
+          '<div class="field"><label for="add-km-val">Vzdálenost (km)</label><input id="add-km-val" class="input mono" type="number" min="1" max="500" value="65"/></div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">' +
+            '<button class="btn btn-secondary" type="button" id="add-km-cancel">Zrušit</button>' +
+            '<button class="btn btn-primary" type="button" id="add-km-save">Připočíst</button>' +
+          '</div>'
+        );
+        document.getElementById('add-km-cancel').addEventListener('click', closeModal);
+        document.getElementById('add-km-save').addEventListener('click', function () {
+          var km = Math.max(0, Number(document.getElementById('add-km-val').value) || 0);
+          state.service.forEach(function (it) { it.currentKm += km; });
+          saveState();
+          closeModal();
+          renderServiceList();
+          showToast('Přičteno +' + km + ' km ke všem dílům');
+        });
+      });
+
+      // Import/export/reset
+      document.getElementById('import-plan-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result));
+            state.plan = mergePlanSafely(parsed);
+            state.isLivePlan = true;
+            state.lastSyncAt = new Date().toISOString();
+            saveState();
+            renderAll();
+            showToast('Importován vlastní soubor plan.json');
+          } catch (err) {
+            showToast('Soubor nemá platný formát JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('export-backup-btn').addEventListener('click', function () {
+        downloadFile('tempo-zaloha-' + todayIso() + '.json', JSON.stringify(state, null, 2), 'application/json');
+        showToast('Záloha stavu uložena');
+      });
+
+      document.getElementById('reset-all-btn').addEventListener('click', function () {
+        openModal(
+          'Obnovit výchozí nastavení?',
+          'Přepíše lokální úpravy v prohlížeči',
+          '<p>Dojde k obnovení výchozího týdenního plánu, check-inu, hypotéz i servisních počítadel na počáteční hodnoty.</p>' +
+          '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">' +
+            '<button class="btn btn-secondary" type="button" id="rst-cancel">Zrušit</button>' +
+            '<button class="btn btn-danger" type="button" id="rst-confirm">Obnovit</button>' +
+          '</div>'
+        );
+        document.getElementById('rst-cancel').addEventListener('click', closeModal);
+        document.getElementById('rst-confirm').addEventListener('click', function () {
+          localStorage.removeItem(STORAGE_KEY);
+          state = buildInitialState();
+          closeModal();
+          renderAll();
+          syncPlanJson(true);
+          showToast('Výchozí data obnovena');
+        });
+      });
+
+      document.getElementById('footer-kb-btn').addEventListener('click', function () {
+        switchTab('analytics');
+        setTimeout(function () {
+          document.getElementById('kb-search').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      });
+      document.getElementById('footer-ios-btn').addEventListener('click', openIosGuideModal);
+
+      /* ======================== PWA INSTALL & OFFLINE ======================== */
+      var pwaBtn = document.getElementById('pwa-install-btn');
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+      if (!isStandalone && isIOS) {
+        pwaBtn.textContent = 'Přidat na plochu iOS';
+        pwaBtn.style.display = 'inline-flex';
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        ui.deferredInstallPrompt = e;
+        if (!isStandalone) {
+          pwaBtn.textContent = 'Instalovat aplikaci';
+          pwaBtn.style.display = 'inline-flex';
+        }
+      });
+
+      window.addEventListener('appinstalled', function () {
+        pwaBtn.style.display = 'none';
+        ui.deferredInstallPrompt = null;
+      });
+
+      pwaBtn.addEventListener('click', async function () {
+        if (ui.deferredInstallPrompt) {
+          await ui.deferredInstallPrompt.prompt();
+          ui.deferredInstallPrompt = null;
+          pwaBtn.style.display = 'none';
+        } else {
+          openIosGuideModal();
+        }
+      });
+
+      function updateOnlineBanner() {
+        document.getElementById('offline-banner').classList.toggle('show', !navigator.onLine);
+      }
+      window.addEventListener('online', updateOnlineBanner);
+      window.addEventListener('offline', updateOnlineBanner);
+      updateOnlineBanner();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+
+      /* ======================== START ======================== */
+      renderAll();
+      syncPlanJson(true);
+    })();
+  </script>
+</body>
+</html>

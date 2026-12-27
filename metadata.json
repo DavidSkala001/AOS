@@ -1,0 +1,6 @@
+{
+  "name": "Tempo — Athlete OS",
+  "description": "Osobní operační systém pro vytrvalostního sportovce (silniční cyklistika, běh, síla) s deterministickým denním semaforem, exportem .zwo a napojením na Garmin Connect Personal API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

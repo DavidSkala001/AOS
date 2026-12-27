@@ -1,0 +1,39 @@
+name: Sync Garmin Plan JSON
+
+on:
+  schedule:
+    - cron: '15 5 * * *' # Denně v 05:15 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Pull data from Garmin Connect Personal API
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+          OUT_PLAN_PATH: public/plan.json
+        run: node scripts/sync-garmin.mjs
+
+      - name: Commit updated plan.json if changed
+        run: |
+          if git diff --quiet public/plan.json; then
+            echo "Žádné změny v public/plan.json"
+            exit 0
+          fi
+          git config user.name "tempo-garmin-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/plan.json
+          git commit -m "chore: aktualizace dat Garmin (plan.json)"
+          git push

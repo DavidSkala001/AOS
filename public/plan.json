@@ -1,0 +1,1359 @@
+{
+  "schemaVersion": "1.1",
+  "source": "Garmin Connect Personal API (HRV, Spánek, Denní souhrn, Aktivity, VO₂ Max)",
+  "generatedAt": "2026-12-27T06:35:44.200Z",
+  "athlete": {
+    "name": "Sportovec",
+    "ftp": 286,
+    "weightKg": 72.5,
+    "maxHr": 189,
+    "device": "fenix 8 - 51mm, AMOLED"
+  },
+  "biometrics": {
+    "date": "2026-12-26",
+    "hrvLastNightMs": 101,
+    "hrv7dAvgMs": 92,
+    "hrv60dBandMin": 83,
+    "hrv60dBandMax": 111,
+    "hrvStatus": "Vyvážený",
+    "rhrTodayBpm": 37,
+    "rhr60dBaselineBpm": 41,
+    "sleepHours": 7.9,
+    "sleepScore": 92,
+    "bodyBatteryMorning": 100,
+    "stressAvg": 9,
+    "hrDriftPct": null,
+    "dataComplete": true
+  },
+  "vo2max": {
+    "current": 50,
+    "trainingStatusFactor": 50,
+    "rating": "Vynikající",
+    "ageGroup": "muži ve věku 50–59",
+    "percentileText": "Patříte mezi 5 % nejlepších vašeho věku a pohlaví.",
+    "history": {
+      "4w": [
+        {
+          "date": "2026-11-26",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-28",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-01",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-05",
+          "value": 48,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-08",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-12-11",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-15",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-12-18",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-19",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        }
+      ],
+      "6m": [
+        {
+          "date": "2026-10-14",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-16",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-10-17",
+          "value": 54,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-20",
+          "value": 53,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-23",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-10-28",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-29",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-10-31",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-03",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-05",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-06",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-11-07",
+          "value": 54,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-10",
+          "value": 53,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-14",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-23",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-11-26",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-28",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-01",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-05",
+          "value": 48,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-08",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-12-11",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-15",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-12-18",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-19",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        }
+      ],
+      "1y": [
+        {
+          "date": "2026-09-11",
+          "value": 55,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-09-13",
+          "value": 57,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-09-16",
+          "value": 57,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-09-18",
+          "value": 55,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-09-19",
+          "value": 57,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-09-20",
+          "value": 57,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-09-23",
+          "value": 57,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-09-24",
+          "value": 53,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-09-25",
+          "value": 55,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-08",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-10-10",
+          "value": 53,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-12",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-10-14",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-16",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-10-17",
+          "value": 54,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-20",
+          "value": 53,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-23",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-10-28",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-10-29",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-10-31",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-03",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-05",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-06",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-11-07",
+          "value": 54,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-10",
+          "value": 53,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-14",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-23",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-11-26",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-11-28",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-01",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-05",
+          "value": 48,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-08",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-12-11",
+          "value": 49,
+          "rating": "Velmi dobrý",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-15",
+          "value": 52,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2026-12-18",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-19",
+          "value": 50,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
+        }
+      ]
+    }
+  },
+  "trainingStatus": {
+    "status": "Podtrénování",
+    "loadFocus": "Nízko aerobní",
+    "summary": "Zdá se, že trénujete méně, což začíná ovlivňovat stav tréninku. Pokud chcete vidět zlepšení, zvyšte tréninkovou zátěž.",
+    "device": "fenix 8 - 51mm, AMOLED",
+    "acuteLoad": 73,
+    "acuteLoadRating": "Nízká",
+    "vo2maxFactor": 50,
+    "vo2maxFactorRating": "Vynikající",
+    "history": {
+      "4w": [
+        {
+          "date": "2026-11-02",
+          "acuteLoad": 310,
+          "status": "Udržovací",
+          "focus": "Vyvážené"
+        },
+        {
+          "date": "2026-11-09",
+          "acuteLoad": 265,
+          "status": "Regenerace",
+          "focus": "Nízko aerobní"
+        },
+        {
+          "date": "2026-11-16",
+          "acuteLoad": 190,
+          "status": "Udržovací",
+          "focus": "Nízko aerobní"
+        },
+        {
+          "date": "2026-11-23",
+          "acuteLoad": 118,
+          "status": "Podtrénování",
+          "focus": "Nízko aerobní"
+        },
+        {
+          "date": "2026-11-29",
+          "acuteLoad": 73,
+          "status": "Podtrénování",
+          "focus": "Nízko aerobní"
+        }
+      ],
+      "6m": [
+        {
+          "date": "2026-06-28",
+          "acuteLoad": 420,
+          "status": "Produktivní",
+          "focus": "Vyvážené"
+        },
+        {
+          "date": "2026-07-26",
+          "acuteLoad": 465,
+          "status": "Produktivní",
+          "focus": "Vysoko aerobní"
+        },
+        {
+          "date": "2026-08-30",
+          "acuteLoad": 390,
+          "status": "Udržovací",
+          "focus": "Vyvážené"
+        },
+        {
+          "date": "2026-09-27",
+          "acuteLoad": 440,
+          "status": "Produktivní",
+          "focus": "Vyvážené"
+        },
+        {
+          "date": "2026-10-25",
+          "acuteLoad": 325,
+          "status": "Udržovací",
+          "focus": "Nízko aerobní"
+        },
+        {
+          "date": "2026-11-29",
+          "acuteLoad": 73,
+          "status": "Podtrénování",
+          "focus": "Nízko aerobní"
+        }
+      ],
+      "1y": [
+        {
+          "date": "2025-12-20",
+          "acuteLoad": 210,
+          "status": "Udržovací",
+          "focus": "Nízko aerobní"
+        },
+        {
+          "date": "2026-02-15",
+          "acuteLoad": 340,
+          "status": "Produktivní",
+          "focus": "Vyvážené"
+        },
+        {
+          "date": "2026-04-19",
+          "acuteLoad": 410,
+          "status": "Produktivní",
+          "focus": "Vyvážené"
+        },
+        {
+          "date": "2026-06-28",
+          "acuteLoad": 420,
+          "status": "Produktivní",
+          "focus": "Vyvážené"
+        },
+        {
+          "date": "2026-08-30",
+          "acuteLoad": 390,
+          "status": "Udržovací",
+          "focus": "Vyvážené"
+        },
+        {
+          "date": "2026-10-25",
+          "acuteLoad": 325,
+          "status": "Udržovací",
+          "focus": "Nízko aerobní"
+        },
+        {
+          "date": "2026-11-29",
+          "acuteLoad": 73,
+          "status": "Podtrénování",
+          "focus": "Nízko aerobní"
+        }
+      ]
+    }
+  },
+  "hrvSeries": [
+    {
+      "date": "2026-11-30",
+      "daily": 83,
+      "avg7d": 90,
+      "status": "balanced",
+      "bandMin": 84,
+      "bandMax": 117
+    },
+    {
+      "date": "2026-12-01",
+      "daily": 108,
+      "avg7d": 89,
+      "status": "balanced",
+      "bandMin": 84,
+      "bandMax": 118
+    },
+    {
+      "date": "2026-12-02",
+      "daily": 95,
+      "avg7d": 87,
+      "status": "balanced",
+      "bandMin": 85,
+      "bandMax": 118
+    },
+    {
+      "date": "2026-12-03",
+      "daily": 86,
+      "avg7d": 89,
+      "status": "balanced",
+      "bandMin": 84,
+      "bandMax": 117
+    },
+    {
+      "date": "2026-12-04",
+      "daily": 74,
+      "avg7d": 88,
+      "status": "balanced",
+      "bandMin": 84,
+      "bandMax": 117
+    },
+    {
+      "date": "2026-12-05",
+      "daily": 88,
+      "avg7d": 88,
+      "status": "balanced",
+      "bandMin": 84,
+      "bandMax": 117
+    },
+    {
+      "date": "2026-12-06",
+      "daily": null,
+      "avg7d": 88,
+      "status": "missing",
+      "bandMin": 84,
+      "bandMax": 117
+    },
+    {
+      "date": "2026-12-07",
+      "daily": 71,
+      "avg7d": 86,
+      "status": "balanced",
+      "bandMin": 83,
+      "bandMax": 117
+    },
+    {
+      "date": "2026-12-08",
+      "daily": null,
+      "avg7d": 82,
+      "status": "missing",
+      "bandMin": 84,
+      "bandMax": 117
+    },
+    {
+      "date": "2026-12-09",
+      "daily": 89,
+      "avg7d": 81,
+      "status": "unbalanced",
+      "bandMin": 84,
+      "bandMax": 117
+    },
+    {
+      "date": "2026-12-10",
+      "daily": 75,
+      "avg7d": 79,
+      "status": "unbalanced",
+      "bandMin": 84,
+      "bandMax": 116
+    },
+    {
+      "date": "2026-12-11",
+      "daily": null,
+      "avg7d": 80,
+      "status": "missing",
+      "bandMin": 83,
+      "bandMax": 115
+    },
+    {
+      "date": "2026-12-12",
+      "daily": 90,
+      "avg7d": 81,
+      "status": "unbalanced",
+      "bandMin": 83,
+      "bandMax": 115
+    },
+    {
+      "date": "2026-12-13",
+      "daily": null,
+      "avg7d": 81,
+      "status": "missing",
+      "bandMin": 83,
+      "bandMax": 115
+    },
+    {
+      "date": "2026-12-15",
+      "daily": 97,
+      "avg7d": 87,
+      "status": "balanced",
+      "bandMin": 82,
+      "bandMax": 115
+    },
+    {
+      "date": "2026-12-16",
+      "daily": 92,
+      "avg7d": 88,
+      "status": "balanced",
+      "bandMin": 82,
+      "bandMax": 114
+    },
+    {
+      "date": "2026-12-17",
+      "daily": 83,
+      "avg7d": 90,
+      "status": "balanced",
+      "bandMin": 82,
+      "bandMax": 113
+    },
+    {
+      "date": "2026-12-18",
+      "daily": null,
+      "avg7d": 90,
+      "status": "missing",
+      "bandMin": 82,
+      "bandMax": 113
+    },
+    {
+      "date": "2026-12-21",
+      "daily": 96,
+      "avg7d": 92,
+      "status": "balanced",
+      "bandMin": 82,
+      "bandMax": 113
+    },
+    {
+      "date": "2026-12-22",
+      "daily": 87,
+      "avg7d": 89,
+      "status": "balanced",
+      "bandMin": 82,
+      "bandMax": 112
+    },
+    {
+      "date": "2026-12-26",
+      "daily": 101,
+      "avg7d": null,
+      "status": "balanced",
+      "bandMin": 83,
+      "bandMax": 111
+    }
+  ],
+  "powerCurve": [
+    {
+      "label": "5 s",
+      "seconds": 5,
+      "current": 985,
+      "seasonBest": 1030,
+      "profileNote": "Sprint"
+    },
+    {
+      "label": "1 min",
+      "seconds": 60,
+      "current": 512,
+      "seasonBest": 534,
+      "profileNote": "Anaerobní kapacita"
+    },
+    {
+      "label": "5 min",
+      "seconds": 300,
+      "current": 348,
+      "seasonBest": 360,
+      "profileNote": "VO2max"
+    },
+    {
+      "label": "20 min",
+      "seconds": 1200,
+      "current": 309,
+      "seasonBest": 309,
+      "profileNote": "Práh (FTP)"
+    },
+    {
+      "label": "60 min",
+      "seconds": 3600,
+      "current": 274,
+      "seasonBest": 278,
+      "profileNote": "Vytrvalostní tempo"
+    }
+  ],
+  "load": {
+    "currentWeekTss": 0,
+    "previous4wAvgTss": 274,
+    "blockWeekIndex": 2,
+    "totalBikeKmSeason": 5420,
+    "recentBikeKm": 710
+  },
+  "activities": [
+    {
+      "date": "2026-12-19",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 141,
+      "distanceKm": 51.2,
+      "elevationM": 0,
+      "avgPowerW": 127,
+      "normPowerW": 128,
+      "energyKj": 1078,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 71
+    },
+    {
+      "date": "2026-12-18",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 71,
+      "distanceKm": 30.5,
+      "elevationM": 0,
+      "avgPowerW": 165,
+      "normPowerW": 175,
+      "energyKj": 700,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 65
+    },
+    {
+      "date": "2026-12-17",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 45,
+      "distanceKm": 16.1,
+      "elevationM": 0,
+      "avgPowerW": 122,
+      "normPowerW": 124,
+      "energyKj": 331,
+      "decouplingPct": null,
+      "rpe": 4,
+      "tss": 21
+    },
+    {
+      "date": "2026-12-16",
+      "sport": "Síla",
+      "title": "Kardio",
+      "durationMin": 63,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 3,
+      "tss": 58
+    },
+    {
+      "date": "2026-12-15",
+      "sport": "Běh",
+      "title": "Louňovice Běh po stezce",
+      "durationMin": 34,
+      "distanceKm": 6,
+      "elevationM": 66,
+      "avgPowerW": 317,
+      "normPowerW": 323,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 31
+    },
+    {
+      "date": "2026-12-13",
+      "sport": "Síla",
+      "title": "Kardio",
+      "durationMin": 67,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 3,
+      "tss": 61
+    },
+    {
+      "date": "2026-12-12",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 120,
+      "distanceKm": 42.8,
+      "elevationM": 0,
+      "avgPowerW": 123,
+      "normPowerW": 125,
+      "energyKj": 886,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 57
+    },
+    {
+      "date": "2026-12-11",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 69,
+      "distanceKm": 30,
+      "elevationM": 0,
+      "avgPowerW": 171,
+      "normPowerW": 184,
+      "energyKj": 705,
+      "decouplingPct": null,
+      "rpe": 8,
+      "tss": 70
+    },
+    {
+      "date": "2026-12-10",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 44,
+      "distanceKm": 16.7,
+      "elevationM": 0,
+      "avgPowerW": 132,
+      "normPowerW": 134,
+      "energyKj": 351,
+      "decouplingPct": null,
+      "rpe": 5,
+      "tss": 24
+    },
+    {
+      "date": "2026-12-09",
+      "sport": "Síla",
+      "title": "Posilovna · síla bez selhání",
+      "durationMin": 62,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 5,
+      "tss": 57
+    },
+    {
+      "date": "2026-12-08",
+      "sport": "Běh",
+      "title": "Jevany Běh po stezce",
+      "durationMin": 38,
+      "distanceKm": 6.9,
+      "elevationM": 65,
+      "avgPowerW": 327,
+      "normPowerW": 332,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 35
+    },
+    {
+      "date": "2026-12-06",
+      "sport": "Síla",
+      "title": "Silový trénink",
+      "durationMin": 48,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 2,
+      "tss": 44
+    },
+    {
+      "date": "2026-12-06",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 61,
+      "distanceKm": 23.5,
+      "elevationM": 0,
+      "avgPowerW": 126,
+      "normPowerW": 130,
+      "energyKj": 464,
+      "decouplingPct": null,
+      "rpe": 5,
+      "tss": 31
+    },
+    {
+      "date": "2026-12-05",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 111,
+      "distanceKm": 43.1,
+      "elevationM": 0,
+      "avgPowerW": 139,
+      "normPowerW": 140,
+      "energyKj": 922,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 66
+    },
+    {
+      "date": "2026-12-03",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 59,
+      "distanceKm": 23.7,
+      "elevationM": 0,
+      "avgPowerW": 142,
+      "normPowerW": 145,
+      "energyKj": 507,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 38
+    },
+    {
+      "date": "2026-12-01",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 75,
+      "distanceKm": 31.8,
+      "elevationM": 0,
+      "avgPowerW": 165,
+      "normPowerW": 184,
+      "energyKj": 744,
+      "decouplingPct": null,
+      "rpe": 9,
+      "tss": 77
+    },
+    {
+      "date": "2026-11-29",
+      "sport": "Síla",
+      "title": "Silový trénink",
+      "durationMin": 50,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 4,
+      "tss": 46
+    },
+    {
+      "date": "2026-11-28",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 76,
+      "distanceKm": 31.2,
+      "elevationM": 0,
+      "avgPowerW": 150,
+      "normPowerW": 151,
+      "energyKj": 683,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 52
+    },
+    {
+      "date": "2026-11-26",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 68,
+      "distanceKm": 27.7,
+      "elevationM": 0,
+      "avgPowerW": 154,
+      "normPowerW": 173,
+      "energyKj": 630,
+      "decouplingPct": null,
+      "rpe": 8,
+      "tss": 62
+    },
+    {
+      "date": "2026-11-25",
+      "sport": "Síla",
+      "title": "Trénink „Zpět k základům",
+      "durationMin": 35,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 4,
+      "tss": 32
+    },
+    {
+      "date": "2026-11-23",
+      "sport": "Běh",
+      "title": "Louňovice Běh po stezce",
+      "durationMin": 34,
+      "distanceKm": 6,
+      "elevationM": 71,
+      "avgPowerW": 312,
+      "normPowerW": 319,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 32
+    },
+    {
+      "date": "2026-11-22",
+      "sport": "Síla",
+      "title": "Maximalizujte objem horních par",
+      "durationMin": 54,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 4,
+      "tss": 50
+    },
+    {
+      "date": "2026-11-22",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 45,
+      "distanceKm": 14.6,
+      "elevationM": 0,
+      "avgPowerW": 110,
+      "normPowerW": 111,
+      "energyKj": 297,
+      "decouplingPct": null,
+      "rpe": 4,
+      "tss": 17
+    },
+    {
+      "date": "2026-11-14",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 96,
+      "distanceKm": 35.1,
+      "elevationM": 0,
+      "avgPowerW": 131,
+      "normPowerW": 135,
+      "energyKj": 751,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 53
+    },
+    {
+      "date": "2026-11-13",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 82,
+      "distanceKm": 31,
+      "elevationM": 0,
+      "avgPowerW": 135,
+      "normPowerW": 140,
+      "energyKj": 664,
+      "decouplingPct": null,
+      "rpe": 5,
+      "tss": 49
+    },
+    {
+      "date": "2026-11-11",
+      "sport": "Síla",
+      "title": "Posilovna · síla bez selhání",
+      "durationMin": 60,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 4,
+      "tss": 55
+    },
+    {
+      "date": "2026-11-10",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 75,
+      "distanceKm": 28.7,
+      "elevationM": 0,
+      "avgPowerW": 147,
+      "normPowerW": 172,
+      "energyKj": 663,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 67
+    },
+    {
+      "date": "2026-11-08",
+      "sport": "Síla",
+      "title": "Síla",
+      "durationMin": 65,
+      "distanceKm": 0,
+      "elevationM": 0,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 4,
+      "tss": 60
+    },
+    {
+      "date": "2026-11-07",
+      "sport": "Kolo",
+      "title": "Říčany - Základ",
+      "durationMin": 136,
+      "distanceKm": 52.7,
+      "elevationM": 475,
+      "avgPowerW": 141,
+      "normPowerW": 167,
+      "energyKj": 1154,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 116
+    },
+    {
+      "date": "2026-11-06",
+      "sport": "Běh",
+      "title": "Louňovice - 60:00 Základ",
+      "durationMin": 47,
+      "distanceKm": 8.1,
+      "elevationM": 99,
+      "avgPowerW": 311,
+      "normPowerW": 314,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 43
+    },
+    {
+      "date": "2026-11-05",
+      "sport": "Kolo",
+      "title": "Trenažér · Vytrvalost Z2 · 9",
+      "durationMin": 80,
+      "distanceKm": 30.7,
+      "elevationM": 0,
+      "avgPowerW": 139,
+      "normPowerW": 141,
+      "energyKj": 667,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 48
+    },
+    {
+      "date": "2026-11-03",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 30,
+      "distanceKm": 14,
+      "elevationM": 0,
+      "avgPowerW": 117,
+      "normPowerW": 178,
+      "energyKj": 211,
+      "decouplingPct": null,
+      "rpe": 5,
+      "tss": 29
+    },
+    {
+      "date": "2026-11-01",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 45,
+      "distanceKm": 19.1,
+      "elevationM": 0,
+      "avgPowerW": 115,
+      "normPowerW": 125,
+      "energyKj": 313,
+      "decouplingPct": null,
+      "rpe": 4,
+      "tss": 21
+    },
+    {
+      "date": "2026-10-31",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 71,
+      "distanceKm": 26.9,
+      "elevationM": 0,
+      "avgPowerW": 141,
+      "normPowerW": 146,
+      "energyKj": 601,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 46
+    },
+    {
+      "date": "2026-10-29",
+      "sport": "Běh",
+      "title": "Jevany Běh po stezce",
+      "durationMin": 55,
+      "distanceKm": 10.1,
+      "elevationM": 123,
+      "avgPowerW": 335,
+      "normPowerW": 339,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 50
+    },
+    {
+      "date": "2026-10-28",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 70,
+      "distanceKm": 25.1,
+      "elevationM": 0,
+      "avgPowerW": 149,
+      "normPowerW": 168,
+      "energyKj": 626,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 59
+    },
+    {
+      "date": "2026-10-24",
+      "sport": "Kolo",
+      "title": "Pec pod Sněžkou Horská turistika",
+      "durationMin": 204,
+      "distanceKm": 14.5,
+      "elevationM": 653,
+      "avgPowerW": null,
+      "normPowerW": null,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 2,
+      "tss": 187
+    },
+    {
+      "date": "2026-10-23",
+      "sport": "Běh",
+      "title": "Louňovice Běh po stezce",
+      "durationMin": 43,
+      "distanceKm": 7.2,
+      "elevationM": 101,
+      "avgPowerW": 304,
+      "normPowerW": 311,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 39
+    },
+    {
+      "date": "2026-10-20",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 67,
+      "distanceKm": 24.5,
+      "elevationM": 0,
+      "avgPowerW": 158,
+      "normPowerW": 182,
+      "energyKj": 637,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 65
+    },
+    {
+      "date": "2026-10-18",
+      "sport": "Kolo",
+      "title": "Aerobní vytrvalost",
+      "durationMin": 70,
+      "distanceKm": 24.7,
+      "elevationM": 0,
+      "avgPowerW": 136,
+      "normPowerW": 137,
+      "energyKj": 574,
+      "decouplingPct": null,
+      "rpe": 5,
+      "tss": 38
+    }
+  ]
+}
