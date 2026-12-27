@@ -2,41 +2,41 @@ name: Sync Garmin Plan JSON
 
 on:
   schedule:
-    # Spouští se v 5:30, 11:30, 16:30 a 20:30 UTC (v zimě +1 hod, v létě +2 hod českého času)
-    - cron: '30 5,11,16,20 * * *'
+    # Automatické spuštění 4x denně (6:30, 11:30, 15:30 a 20:30 zimního času / +1 hod v létě)
+    - cron: '30 5,10,14,19 * * *'
+  # Umožňuje okamžité ad-hoc spuštění z mobilu nebo prohlížeče
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
-  sync:
+  sync-garmin:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Stažení repozitáře
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Nastavení Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          
+          node-version: '24'
+
       - name: Pull data from Garmin Connect Personal API
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/sync-garmin.mjs
 
-     
-
-      - name: Commit updated plan.json if changed
+      - name: Uložení aktualizovaného plan.json
         run: |
-          if git diff --quiet public/plan.json; then
-            echo "Žádné změny v public/plan.json"
-            exit 0
-          fi
-          git config user.name "tempo-garmin-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add public/plan.json
-          git commit -m "chore: aktualizace dat Garmin (plan.json)"
-          git push
+          git config --local user.email "agent@athlete-os.local"
+          git config --local user.name "Athlete OS Agent"
+          git add -A
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Sync Garmin data & plan.json" && git push)
+
+      - name: Spuštění aktualizace živého webu (GitHub Pages)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml
