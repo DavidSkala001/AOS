@@ -2,7 +2,8 @@ name: Sync Garmin Plan JSON
 
 on:
   schedule:
-    - cron: '15 5 * * *' # Denně v 05:15 UTC
+    # Spouští se v 5:30, 11:30, 16:30 a 20:30 UTC (v zimě +1 hod, v létě +2 hod českého času)
+    - cron: '30 5,11,16,20 * * *'
   workflow_dispatch:
 
 permissions:
