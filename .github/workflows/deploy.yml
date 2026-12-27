@@ -27,7 +27,7 @@ jobs:
           node-version: '24'
 
       - name: Instalace závislostí
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Sestavení aplikace (Build)
         run: npm run build -- --base=/AOS/
