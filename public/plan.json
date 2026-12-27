@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "source": "Garmin Connect Personal API (HRV, Spánek, Denní souhrn, Aktivity, VO₂ Max)",
-  "generatedAt": "2026-12-27T07:55:38.071Z",
+  "generatedAt": "2026-12-27T12:42:06.431Z",
   "athlete": {
     "name": "Sportovec",
     "ftp": 286,
@@ -10,24 +10,24 @@
     "device": "fenix 8 - 51mm, AMOLED"
   },
   "biometrics": {
-    "date": "2026-12-26",
-    "hrvLastNightMs": 101,
-    "hrv7dAvgMs": 92,
+    "date": "2026-12-27",
+    "hrvLastNightMs": 73,
+    "hrv7dAvgMs": 88,
     "hrv60dBandMin": 83,
     "hrv60dBandMax": 111,
     "hrvStatus": "Vyvážený",
-    "rhrTodayBpm": 37,
+    "rhrTodayBpm": 38,
     "rhr60dBaselineBpm": 41,
-    "sleepHours": 7.9,
-    "sleepScore": 92,
-    "bodyBatteryMorning": 100,
-    "stressAvg": 9,
+    "sleepHours": 8.6,
+    "sleepScore": 88,
+    "bodyBatteryMorning": 78,
+    "stressAvg": 16,
     "hrDriftPct": null,
     "dataComplete": true
   },
   "vo2max": {
-    "current": 50,
-    "trainingStatusFactor": 50,
+    "current": 51,
+    "trainingStatusFactor": 51,
     "rating": "Vynikající",
     "ageGroup": "muži ve věku 50–59",
     "percentileText": "Patříte mezi 5 % nejlepších vašeho věku a pohlaví.",
@@ -86,15 +86,15 @@
           "value": 50,
           "rating": "Vynikající",
           "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-27",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
         }
       ],
       "6m": [
-        {
-          "date": "2026-10-14",
-          "value": 52,
-          "rating": "Vynikající",
-          "note": "Cyklistický odhad Garmin"
-        },
         {
           "date": "2026-10-16",
           "value": 51,
@@ -232,15 +232,15 @@
           "value": 50,
           "rating": "Vynikající",
           "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-27",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
         }
       ],
       "1y": [
-        {
-          "date": "2026-09-11",
-          "value": 55,
-          "rating": "Vynikající",
-          "note": "Běh / obecný odhad Garmin"
-        },
         {
           "date": "2026-09-13",
           "value": 57,
@@ -450,6 +450,12 @@
           "value": 50,
           "rating": "Vynikající",
           "note": "Cyklistický odhad Garmin"
+        },
+        {
+          "date": "2026-12-27",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Běh / obecný odhad Garmin"
         }
       ]
     }
@@ -461,7 +467,7 @@
     "device": "fenix 8 - 51mm, AMOLED",
     "acuteLoad": 73,
     "acuteLoadRating": "Nízká",
-    "vo2maxFactor": 50,
+    "vo2maxFactor": 51,
     "vo2maxFactorRating": "Vynikající",
     "history": {
       "4w": [
@@ -748,6 +754,14 @@
       "status": "balanced",
       "bandMin": 83,
       "bandMax": 111
+    },
+    {
+      "date": "2026-12-27",
+      "daily": 73,
+      "avg7d": 88,
+      "status": "balanced",
+      "bandMin": 83,
+      "bandMax": 111
     }
   ],
   "powerCurve": [
@@ -788,13 +802,27 @@
     }
   ],
   "load": {
-    "currentWeekTss": 0,
-    "previous4wAvgTss": 274,
+    "currentWeekTss": 39,
+    "previous4wAvgTss": 258,
     "blockWeekIndex": 2,
     "totalBikeKmSeason": 5420,
-    "recentBikeKm": 710
+    "recentBikeKm": 685
   },
   "activities": [
+    {
+      "date": "2026-12-27",
+      "sport": "Běh",
+      "title": "Říčany Běh po stezce",
+      "durationMin": 42,
+      "distanceKm": 7.1,
+      "elevationM": 75,
+      "avgPowerW": 306,
+      "normPowerW": 309,
+      "energyKj": null,
+      "decouplingPct": null,
+      "rpe": 6,
+      "tss": 39
+    },
     {
       "date": "2026-12-19",
       "sport": "Kolo",
@@ -1340,20 +1368,6 @@
       "decouplingPct": null,
       "rpe": 7,
       "tss": 65
-    },
-    {
-      "date": "2026-10-18",
-      "sport": "Kolo",
-      "title": "Aerobní vytrvalost",
-      "durationMin": 70,
-      "distanceKm": 24.7,
-      "elevationM": 0,
-      "avgPowerW": 136,
-      "normPowerW": 137,
-      "energyKj": 574,
-      "decouplingPct": null,
-      "rpe": 5,
-      "tss": 38
     }
   ]
 }
