@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
-  "source": "Garmin Connect Personal API (HRV, Spánek, Denní souhrn, Aktivity, VO₂ Max)",
-  "generatedAt": "2026-12-28T14:43:29.925Z",
+  "source": "Garmin Connect Personal API (HRV, Spánek, Aktivity, VO₂ Max)",
+  "generatedAt": "2026-12-29T02:33:32.447Z",
   "athlete": {
     "name": "Sportovec",
     "ftp": 286,
@@ -16,14 +16,14 @@
     "hrv60dBandMin": 83,
     "hrv60dBandMax": 111,
     "hrvStatus": "Vyvážený",
-    "rhrTodayBpm": 38,
-    "rhr60dBaselineBpm": 40,
+    "rhrTodayBpm": null,
+    "rhr60dBaselineBpm": null,
     "sleepHours": 7.4,
     "sleepScore": 84,
-    "bodyBatteryMorning": 87,
-    "stressAvg": 14,
+    "bodyBatteryMorning": null,
+    "stressAvg": null,
     "hrDriftPct": null,
-    "dataComplete": true
+    "dataComplete": false
   },
   "vo2max": {
     "current": 51,
@@ -581,14 +581,6 @@
     }
   },
   "hrvSeries": [
-    {
-      "date": "2026-12-01",
-      "daily": 108,
-      "avg7d": 89,
-      "status": "balanced",
-      "bandMin": 84,
-      "bandMax": 118
-    },
     {
       "date": "2026-12-02",
       "daily": 95,
