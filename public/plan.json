@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "source": "Garmin Connect Personal API (HRV, Spánek, Denní souhrn, Aktivity, VO₂ Max)",
-  "generatedAt": "2026-12-29T21:27:30.674Z",
+  "generatedAt": "2026-12-30T13:03:32.931Z",
   "athlete": {
     "name": "Sportovec",
     "ftp": 286,
@@ -10,20 +10,20 @@
     "device": "fenix 8 - 51mm, AMOLED"
   },
   "biometrics": {
-    "date": "2026-12-28",
-    "hrvLastNightMs": 91,
-    "hrv7dAvgMs": 87,
+    "date": "2026-12-30",
+    "hrvLastNightMs": 100,
+    "hrv7dAvgMs": 90,
     "hrv60dBandMin": 83,
     "hrv60dBandMax": 111,
     "hrvStatus": "Vyvážený",
-    "rhrTodayBpm": null,
-    "rhr60dBaselineBpm": null,
-    "sleepHours": 7.4,
-    "sleepScore": 84,
-    "bodyBatteryMorning": 23,
-    "stressAvg": 33,
+    "rhrTodayBpm": 37,
+    "rhr60dBaselineBpm": 40,
+    "sleepHours": 8.2,
+    "sleepScore": 98,
+    "bodyBatteryMorning": 70,
+    "stressAvg": 14,
     "hrDriftPct": null,
-    "dataComplete": false
+    "dataComplete": true
   },
   "vo2max": {
     "current": 51,
@@ -33,12 +33,6 @@
     "percentileText": "Patříte mezi 5 % nejlepších vašeho věku a pohlaví.",
     "history": {
       "4w": [
-        {
-          "date": "2026-11-28",
-          "value": 49,
-          "rating": "Velmi dobrý",
-          "note": "Cyklistický odhad Garmin"
-        },
         {
           "date": "2026-12-01",
           "value": 49,
@@ -582,14 +576,6 @@
   },
   "hrvSeries": [
     {
-      "date": "2026-12-02",
-      "daily": 95,
-      "avg7d": 87,
-      "status": "balanced",
-      "bandMin": 85,
-      "bandMax": 118
-    },
-    {
       "date": "2026-12-03",
       "daily": 86,
       "avg7d": 89,
@@ -748,6 +734,14 @@
       "status": "balanced",
       "bandMin": 83,
       "bandMax": 111
+    },
+    {
+      "date": "2026-12-30",
+      "daily": 100,
+      "avg7d": 90,
+      "status": "balanced",
+      "bandMin": 83,
+      "bandMax": 111
     }
   ],
   "powerCurve": [
@@ -789,7 +783,7 @@
   ],
   "load": {
     "currentWeekTss": 39,
-    "previous4wAvgTss": 250,
+    "previous4wAvgTss": 242,
     "blockWeekIndex": 2,
     "totalBikeKmSeason": 5420,
     "recentBikeKm": 685
