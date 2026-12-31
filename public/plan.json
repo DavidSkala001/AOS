@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "source": "Garmin Connect Personal API (HRV, Spánek, Denní souhrn, Aktivity, VO₂ Max)",
-  "generatedAt": "2026-12-30T20:51:07.026Z",
+  "generatedAt": "2026-12-31T13:23:22.171Z",
   "athlete": {
     "name": "Sportovec",
     "ftp": 286,
@@ -16,12 +16,12 @@
     "hrv60dBandMin": 83,
     "hrv60dBandMax": 111,
     "hrvStatus": "Vyvážený",
-    "rhrTodayBpm": 37,
-    "rhr60dBaselineBpm": 40,
+    "rhrTodayBpm": 43,
+    "rhr60dBaselineBpm": 39,
     "sleepHours": 8.2,
     "sleepScore": 98,
-    "bodyBatteryMorning": 52,
-    "stressAvg": 16,
+    "bodyBatteryMorning": 53,
+    "stressAvg": 33,
     "hrDriftPct": null,
     "dataComplete": true
   },
@@ -576,14 +576,6 @@
   },
   "hrvSeries": [
     {
-      "date": "2026-12-03",
-      "daily": 86,
-      "avg7d": 89,
-      "status": "balanced",
-      "bandMin": 84,
-      "bandMax": 117
-    },
-    {
       "date": "2026-12-04",
       "daily": 74,
       "avg7d": 88,
@@ -742,6 +734,14 @@
       "status": "balanced",
       "bandMin": 83,
       "bandMax": 111
+    },
+    {
+      "date": "2026-12-31",
+      "daily": null,
+      "avg7d": 90,
+      "status": "missing",
+      "bandMin": 83,
+      "bandMax": 110
     }
   ],
   "powerCurve": [
@@ -783,7 +783,7 @@
   ],
   "load": {
     "currentWeekTss": 39,
-    "previous4wAvgTss": 242,
+    "previous4wAvgTss": 226,
     "blockWeekIndex": 2,
     "totalBikeKmSeason": 5420,
     "recentBikeKm": 685
