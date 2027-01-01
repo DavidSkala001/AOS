@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "source": "Garmin Connect Personal API (HRV, Spánek, Denní souhrn, Aktivity, VO₂ Max)",
-  "generatedAt": "2026-12-31T13:23:22.171Z",
+  "generatedAt": "2027-01-01T13:53:21.945Z",
   "athlete": {
     "name": "Sportovec",
     "ftp": 286,
@@ -10,18 +10,18 @@
     "device": "fenix 8 - 51mm, AMOLED"
   },
   "biometrics": {
-    "date": "2026-12-30",
-    "hrvLastNightMs": 100,
-    "hrv7dAvgMs": 90,
+    "date": "2027-01-01",
+    "hrvLastNightMs": 57,
+    "hrv7dAvgMs": 82,
     "hrv60dBandMin": 83,
-    "hrv60dBandMax": 111,
-    "hrvStatus": "Vyvážený",
+    "hrv60dBandMax": 110,
+    "hrvStatus": "Nevyvážený",
     "rhrTodayBpm": 43,
-    "rhr60dBaselineBpm": 39,
-    "sleepHours": 8.2,
-    "sleepScore": 98,
-    "bodyBatteryMorning": 53,
-    "stressAvg": 33,
+    "rhr60dBaselineBpm": 40,
+    "sleepHours": 5.8,
+    "sleepScore": 53,
+    "bodyBatteryMorning": 27,
+    "stressAvg": 42,
     "hrDriftPct": null,
     "dataComplete": true
   },
@@ -576,14 +576,6 @@
   },
   "hrvSeries": [
     {
-      "date": "2026-12-04",
-      "daily": 74,
-      "avg7d": 88,
-      "status": "balanced",
-      "bandMin": 84,
-      "bandMax": 117
-    },
-    {
       "date": "2026-12-05",
       "daily": 88,
       "avg7d": 88,
@@ -740,6 +732,14 @@
       "daily": null,
       "avg7d": 90,
       "status": "missing",
+      "bandMin": 83,
+      "bandMax": 110
+    },
+    {
+      "date": "2027-01-01",
+      "daily": 57,
+      "avg7d": 82,
+      "status": "unbalanced",
       "bandMin": 83,
       "bandMax": 110
     }
