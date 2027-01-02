@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "source": "Garmin Connect Personal API (HRV, Spánek, Denní souhrn, Aktivity, VO₂ Max)",
-  "generatedAt": "2027-01-01T21:25:31.926Z",
+  "generatedAt": "2027-01-02T12:33:15.434Z",
   "athlete": {
     "name": "Sportovec",
     "ftp": 286,
@@ -10,18 +10,18 @@
     "device": "fenix 8 - 51mm, AMOLED"
   },
   "biometrics": {
-    "date": "2027-01-01",
-    "hrvLastNightMs": 57,
-    "hrv7dAvgMs": 82,
+    "date": "2027-01-02",
+    "hrvLastNightMs": 112,
+    "hrv7dAvgMs": 84,
     "hrv60dBandMin": 83,
     "hrv60dBandMax": 110,
-    "hrvStatus": "Nevyvážený",
-    "rhrTodayBpm": 43,
-    "rhr60dBaselineBpm": 40,
-    "sleepHours": 5.8,
-    "sleepScore": 53,
-    "bodyBatteryMorning": 18,
-    "stressAvg": 36,
+    "hrvStatus": "Vyvážený",
+    "rhrTodayBpm": 36,
+    "rhr60dBaselineBpm": 39,
+    "sleepHours": 8.7,
+    "sleepScore": 90,
+    "bodyBatteryMorning": 65,
+    "stressAvg": 9,
     "hrDriftPct": null,
     "dataComplete": true
   },
@@ -33,12 +33,6 @@
     "percentileText": "Patříte mezi 5 % nejlepších vašeho věku a pohlaví.",
     "history": {
       "4w": [
-        {
-          "date": "2026-12-01",
-          "value": 49,
-          "rating": "Velmi dobrý",
-          "note": "Cyklistický odhad Garmin"
-        },
         {
           "date": "2026-12-05",
           "value": 48,
@@ -80,15 +74,15 @@
           "value": 51,
           "rating": "Vynikající",
           "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2027-01-02",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
         }
       ],
       "6m": [
-        {
-          "date": "2026-10-16",
-          "value": 51,
-          "rating": "Vynikající",
-          "note": "Běh / obecný odhad Garmin"
-        },
         {
           "date": "2026-10-17",
           "value": 54,
@@ -226,15 +220,15 @@
           "value": 51,
           "rating": "Vynikající",
           "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2027-01-02",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
         }
       ],
       "1y": [
-        {
-          "date": "2026-09-13",
-          "value": 57,
-          "rating": "Vynikající",
-          "note": "Cyklistický odhad Garmin"
-        },
         {
           "date": "2026-09-16",
           "value": 57,
@@ -444,6 +438,12 @@
           "value": 51,
           "rating": "Vynikající",
           "note": "Běh / obecný odhad Garmin"
+        },
+        {
+          "date": "2027-01-02",
+          "value": 51,
+          "rating": "Vynikající",
+          "note": "Cyklistický odhad Garmin"
         }
       ]
     }
@@ -575,14 +575,6 @@
     }
   },
   "hrvSeries": [
-    {
-      "date": "2026-12-05",
-      "daily": 88,
-      "avg7d": 88,
-      "status": "balanced",
-      "bandMin": 84,
-      "bandMax": 117
-    },
     {
       "date": "2026-12-06",
       "daily": null,
@@ -742,6 +734,14 @@
       "status": "unbalanced",
       "bandMin": 83,
       "bandMax": 110
+    },
+    {
+      "date": "2027-01-02",
+      "daily": 112,
+      "avg7d": 84,
+      "status": "balanced",
+      "bandMin": 83,
+      "bandMax": 110
     }
   ],
   "powerCurve": [
@@ -782,13 +782,27 @@
     }
   ],
   "load": {
-    "currentWeekTss": 39,
-    "previous4wAvgTss": 226,
+    "currentWeekTss": 120,
+    "previous4wAvgTss": 213,
     "blockWeekIndex": 2,
     "totalBikeKmSeason": 5420,
-    "recentBikeKm": 685
+    "recentBikeKm": 708
   },
   "activities": [
+    {
+      "date": "2027-01-02",
+      "sport": "Kolo",
+      "title": "Jízda na kole uvnitř",
+      "durationMin": 122,
+      "distanceKm": 46.8,
+      "elevationM": 0,
+      "avgPowerW": 140,
+      "normPowerW": 148,
+      "energyKj": 1023,
+      "decouplingPct": null,
+      "rpe": 7,
+      "tss": 81
+    },
     {
       "date": "2026-12-27",
       "sport": "Běh",
@@ -1334,20 +1348,6 @@
       "decouplingPct": null,
       "rpe": 7,
       "tss": 39
-    },
-    {
-      "date": "2026-10-20",
-      "sport": "Kolo",
-      "title": "Jízda na kole uvnitř",
-      "durationMin": 67,
-      "distanceKm": 24.5,
-      "elevationM": 0,
-      "avgPowerW": 158,
-      "normPowerW": 182,
-      "energyKj": 637,
-      "decouplingPct": null,
-      "rpe": 7,
-      "tss": 65
     }
   ]
 }
