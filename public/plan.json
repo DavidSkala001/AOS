@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "source": "Garmin Connect Personal API (HRV, Spánek, Denní souhrn, Aktivity, VO₂ Max)",
-  "generatedAt": "2027-01-02T12:33:15.434Z",
+  "generatedAt": "2027-01-02T19:36:50.332Z",
   "athlete": {
     "name": "Sportovec",
     "ftp": 286,
@@ -20,8 +20,8 @@
     "rhr60dBaselineBpm": 39,
     "sleepHours": 8.7,
     "sleepScore": 90,
-    "bodyBatteryMorning": 65,
-    "stressAvg": 9,
+    "bodyBatteryMorning": 41,
+    "stressAvg": 13,
     "hrDriftPct": null,
     "dataComplete": true
   },
